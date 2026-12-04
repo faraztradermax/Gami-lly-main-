@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gami-lly — Instant Gaming Top-Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #07090f;
+      --bg-card: #101522;
+      --accent-gold: #f5b942;
+      --accent-cyan: #22d3ee;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-obsidian);
+      color: #f8fafc;
+      overscroll-behavior-y: none;
+    }
+    .font-gaming { font-family: 'Rajdhani', sans-serif; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(18, 24, 39, 0.92), rgba(9, 13, 22, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+    }
+    .gold-glow {
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.22);
+    }
+    .tab-panel {
+      animation: fadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-amber-400/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#07090f]/85 border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-gaming font-bold text-slate-950 text-xl shadow-lg shadow-amber-500/20">
+        G
+      </div>
+      <div>
+        <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">GAMI-LLY <span class="text-amber-400 text-xs align-top">PRO</span></h1>
+        <p class="text-[11px] text-slate-400 mt-0.5">Instant Digital Top-Up</p>
+      </div>
+    </div>
+    <div id="authBadge" class="flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>Connecting...</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="appMain" class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- STORE TAB -->
+    <section id="tab-store" class="tab-panel space-y-5">
+      <div class="relative overflow-hidden rounded-2xl p-5 glass-card border-amber-400/20">
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
+        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-cyan-400/10 blur-2xl"></div>
+        <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">
+          Fast Delivery • Verified Store
+        </span>
+        <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-amber-400">FF DIAMONDS</span></h2>
+        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+          Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa / JazzCash / Bank, and track status live.
+        </p>
+      </div>
+
+      <!-- Game Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="setGameFilter('All')" id="filter-All" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition">
+          All Packs
+        </button>
+        <button onclick="setGameFilter('PUBG UC')" id="filter-PUBG UC" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-amber-400/40 transition">
+          PUBG UC
+        </button>
+        <button onclick="setGameFilter('Free Fire')" id="filter-Free Fire" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-cyan-400/40 transition">
+          Free Fire Diamonds
+        </button>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="sectionTitle" class="font-gaming text-base font-bold uppercase tracking-wider text-slate-200">Select Pack</h3>
+          <span class="text-xs text-cyan-400">PKR Rates</span>
+        </div>
+        <div id="packagesGrid" class="grid grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ORDERS TAB -->
+    <section id="tab-orders" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-gaming text-xl font-bold tracking-wide text-white">MY ORDERS</h2>
+        <span class="text-xs text-slate-400">Real-Time Sync</span>
+      </div>
+      <div id="ordersList" class="space-y-3">
+        <div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">
+          Loading your orders...
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT TAB -->
+    <section id="tab-support" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h2 class="font-gaming text-xl font-bold text-white">CUSTOMER SUPPORT</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Need help with a pending order, wrong Player ID, or bulk reseller rates? Reach out directly.
+        </p>
+        <a id="whatsappBtn" href="https://wa.me/923360807131" target="_blank"
+           class="block w-full text-center py-3 rounded-xl font-semibold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+          Chat on WhatsApp
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Order Bottom Sheet Modal -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-xl bg-[#0d121d] border-t border-white/15 rounded-t-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="modalGameBadge" class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Checkout</span>
+          <h3 id="modalPackTitle" class="font-gaming text-xl font-bold text-white">60 UC — PKR 350</h3>
+        </div>
+        <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div>
+        <label id="playerIdLabel" class="block text-xs font-medium text-slate-300 mb-1.5">Player ID (UID)</label>
+        <input id="playerIdInput" type="number" inputmode="numeric" placeholder="e.g. 5123456789"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white text-sm focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Payment Method</label>
+        <div id="paymentMethods" class="grid grid-cols-3 gap-2"></div>
+        <div id="paymentAccountBox" class="mt-2.5 p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-between">
+          <div>
+            <p id="accHolderText" class="text-xs font-semibold text-amber-200">Easypaisa • Muzamil Akhtar</p>
+            <p id="accNumberText" class="text-sm font-bold text-white tracking-wider">03360807131</p>
+          </div>
+          <button type="button" onclick="copyAccountNumber()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Transaction ID / TID</label>
+        <input id="tidInput" type="text" placeholder="Enter payment TID / Reference number"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white text-sm focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Payment Screenshot (Optional)</label>
+        <input id="proofInput" type="file" accept="image/*"
+               class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-white" />
+      </div>
+
+      <button id="submitOrderBtn" onclick="submitOrder()"
+              class="w-full py-3.5 rounded-xl font-gaming font-bold text-base tracking-wider uppercase bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 gold-glow">
+        Submit Order
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-xl bg-[#07090f]/90 border-t border-white/10">
+    <div class="max-w-xl mx-auto grid grid-cols-3 py-2">
+      <button onclick="switchTab('store')" id="nav-store" class="flex flex-col items-center gap-1 py-1 text-amber-400">
+        <span class="text-lg">🎮</span>
+        <span class="text-[11px] font-semibold">Store</span>
+      </button>
+      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-lg">📦</span>
+        <span class="text-[11px] font-semibold">Orders</span>
+      </button>
+      <button onclick="switchTab('support')" id="nav-support" class="flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-lg">💬</span>
+        <span class="text-[11px] font-semibold">Support</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 inset-x-4 max-w-sm mx-auto z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-xs text-white text-center shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbmPhQHRqDBQN12s4u3fG4h1VU8B1KXjI",
+      authDomain: "gami-lly-pro.firebaseapp.com",
+      projectId: "gami-lly-pro",
+      storageBucket: "gami-lly-pro.firebasestorage.app",
+      messagingSenderId: "1008537906028",
+      appId: "1:1008537906028:web:71997d0e7add2adef46149"
+    };
+
+    const IMGBB_API_KEY = "";
+
+    // Baad mein yahan apni marzi ke real PKR rates edit kar lena
+    const PACKAGES = [
+      // PUBG Mobile UC Packs
+      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter" },
+      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular" },
+      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 3450, tag: "Best Value" },
+      { id: "uc-1800", game: "PUBG UC", name: "1,800 UC", price: 9100, tag: "Pro" },
+      { id: "uc-3850", game: "PUBG UC", name: "3,850 UC", price: 18200, tag: "Squad" },
+      { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max" },
+
+      // Free Fire Diamond Packs (8 Packages)
+      { id: "ff-100", game: "Free Fire", name: "100 Diamonds", price: 100, tag: "FF Pack 1" },
+      { id: "ff-200", game: "Free Fire", name: "200 Diamonds", price: 200, tag: "FF Pack 2" },
+      { id: "ff-300", game: "Free Fire", name: "300 Diamonds", price: 300, tag: "FF Pack 3" },
+      { id: "ff-400", game: "Free Fire", name: "400 Diamonds", price: 400, tag: "FF Pack 4" },
+      { id: "ff-500", game: "Free Fire", name: "500 Diamonds", price: 500, tag: "FF Pack 5" },
+      { id: "ff-600", game: "Free Fire", name: "600 Diamonds", price: 600, tag: "FF Pack 6" },
+      { id: "ff-700", game: "Free Fire", name: "700 Diamonds", price: 700, tag: "FF Pack 7" },
+      { id: "ff-800", game: "Free Fire", name: "800 Diamonds", price: 800, tag: "FF Pack 8" }
+    ];
+
+    const PAYMENT_METHODS = [
+      { id: "Easypaisa", title: "Easypaisa", holder: "Muzamil Akhtar", number: "03360807131" },
+      { id: "JazzCash", title: "JazzCash", holder: "Muzamil Akhtar", number: "03360807131" },
+      { id: "Bank / IBFT", title: "Bank / Wallet", holder: "Muzamil Akhtar", number: "03360807131" }
+    ];
+
+    let app, auth, db, currentUser = null;
+    let currentFilter = "All";
+    let selectedPack = PACKAGES[0];
+    let selectedPayment = PAYMENT_METHODS[0];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    window.switchTab = function(tabName) {
+      ["store", "orders", "support"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle("text-amber-400", t === tabName);
+        nav.classList.toggle("text-slate-400", t !== tabName);
+      });
+    };
+
+    window.setGameFilter = function(game) {
+      currentFilter = game;
+      ["All", "PUBG UC", "Free Fire"].forEach(g => {
+        const btn = document.getElementById(`filter-${g}`);
+        if (!btn) return;
+        const active = g === game;
+        btn.className = active
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-amber-400/40 transition";
+      });
+      document.getElementById("sectionTitle").textContent = game === "All" ? "Select Pack" : `${game} Packs`;
+      renderPackages();
+    };
+
+    function renderPackages() {
+      const grid = document.getElementById("packagesGrid");
+      const items = currentFilter === "All" ? PACKAGES : PACKAGES.filter(p => p.game === currentFilter);
+      grid.innerHTML = items.map(p => {
+        const isFF = p.game === "Free Fire";
+        const badgeStyle = isFF ? "bg-cyan-400/15 text-cyan-300" : "bg-amber-400/15 text-amber-300";
+        return `
+          <button onclick="openOrderModal('${p.id}')" class="glass-card rounded-2xl p-4 text-left hover:border-amber-400/50 transition active:scale-[0.98]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
+              <span class="text-[10px] text-slate-400">${p.tag}</span>
+            </div>
+            <div class="font-gaming text-2xl font-bold text-white mt-2">${p.name}</div>
+            <div class="text-sm font-semibold text-amber-400 mt-0.5">PKR ${p.price.toLocaleString()}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPaymentMethods() {
+      const wrap = document.getElementById("paymentMethods");
+      wrap.innerHTML = PAYMENT_METHODS.map(m => {
+        const active = m.id === selectedPayment.id;
+        return `
+          <button type="button" onclick="selectPayment('${m.id}')"
+            class="py-2 px-2 rounded-xl text-xs font-semibold border transition ${active ? 'bg-amber-400/15 border-amber-400 text-amber-300' : 'bg-slate-900 border-white/10 text-slate-400'}">
+            ${m.title}
+          </button>
+        `;
+      }).join("");
+      document.getElementById("accHolderText").textContent = `${selectedPayment.title} • ${selectedPayment.holder}`;
+      document.getElementById("accNumberText").textContent = selectedPayment.number;
+    }
+
+    window.selectPayment = function(id) {
+      selectedPayment = PAYMENT_METHODS.find(m => m.id === id) || PAYMENT_METHODS[0];
+      renderPaymentMethods();
+    };
+
+    window.copyAccountNumber = function() {
+      navigator.clipboard?.writeText(selectedPayment.number);
+      showToast(`Copied: ${selectedPayment.number}`);
+    };
+
+    window.openOrderModal = function(packId) {
+      selectedPack = PACKAGES.find(p => p.id === packId) || PACKAGES[0];
+      document.getElementById("modalGameBadge").textContent = `${selectedPack.game} • Checkout`;
+      document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${selectedPack.price.toLocaleString()}`;
+      document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
+      const savedUid = localStorage.getItem("gamilly_last_uid");
+      if (savedUid) document.getElementById("playerIdInput").value = savedUid;
+      renderPaymentMethods();
+      document.getElementById("orderModal").classList.remove("hidden");
+    };
+
+    window.closeOrderModal = function() {
+      document.getElementById("orderModal").classList.add("hidden");
+    };
+
+    async function uploadProofIfSelected(file) {
+      if (!file || !IMGBB_API_KEY) return "";
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: formData });
+      const data = await res.json();
+      return data?.data?.url || "";
+    }
+
+    window.submitOrder = async function() {
+      const uid = document.getElementById("playerIdInput").value.trim();
+      const tid = document.getElementById("tidInput").value.trim();
+      const file = document.getElementById("proofInput").files[0];
+
+      if (!uid) return showToast("Please enter your Player ID");
+      if (!tid) return showToast("Please enter Transaction ID (TID)");
+      if (!currentUser) return showToast("Connecting to server, try again in a second");
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        localStorage.setItem("gamilly_last_uid", uid);
+        const proofUrl = await uploadProofIfSelected(file);
+
+        await addDoc(collection(db, "orders"), {
+          userId: currentUser.uid,
+          game: selectedPack.game,
+          playerId: uid,
+          packageName: selectedPack.name,
+          amountPkr: selectedPack.price,
+          paymentMethod: selectedPayment.id,
+          tid,
+          proofUrl,
+          status: "Pending",
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("tidInput").value = "";
+        document.getElementById("proofInput").value = "";
+        closeOrderModal();
+        switchTab("orders");
+        showToast("Order submitted! Tracking live.");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not submit order. Check Firestore rules/config.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Order";
+      }
+    };
+
+    function listenToOrders(uid) {
+      const q = query(collection(db, "orders"), where("userId", "==", uid), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snap) => {
+        const list = document.getElementById("ordersList");
+        if (snap.empty) {
+          list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No orders yet. Pick a pack from Store!</div>`;
+          return;
+        }
+        list.innerHTML = snap.docs.map(doc => {
+          const o = doc.data();
+          const statusStyle = o.status === "Completed"
+            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+            : o.status === "Rejected"
+            ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+            : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+          return `
+            <div class="glass-card rounded-2xl 
