@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Gami-lly Admin — Control Center</title>
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,32 +13,34 @@
     * { -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #07090f;
+      background-color: #060911;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(245, 185, 66, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.08), transparent 38%);
       color: #f8fafc;
     }
     .font-gaming { font-family: 'Rajdhani', sans-serif; }
     .glass-card {
-      background: linear-gradient(145deg, rgba(18, 24, 39, 0.94), rgba(9, 13, 22, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(150deg, rgba(16, 23, 38, 0.94), rgba(7, 11, 20, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.14);
     }
   </style>
 </head>
-<body class="min-h-screen pb-16 selection:bg-amber-400/30">
+<body class="min-h-screen pb-16 selection:bg-cyan-400/25">
 
   <!-- PIN Lock Screen -->
-  <div id="pinScreen" class="fixed inset-0 z-50 bg-[#07090f] flex items-center justify-center px-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-6 space-y-4 text-center border-amber-400/25">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-gaming font-bold text-slate-950 text-2xl">
-        G
-      </div>
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-[#060911] flex items-center justify-center px-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-6 space-y-4 text-center border-cyan-400/25">
+      <img src="./icon-512.png" alt="Gami-lly Icon"
+           class="w-14 h-14 mx-auto rounded-2xl object-cover border border-amber-400/40 shadow-md shadow-cyan-500/20" />
       <div>
         <h1 class="font-gaming text-2xl font-bold text-white">GAMI-LLY ADMIN</h1>
         <p class="text-xs text-slate-400 mt-1">Enter Admin PIN to manage store &amp; orders</p>
       </div>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN"
              onkeydown="if(event.key==='Enter') unlockAdmin()"
-             class="w-full text-center tracking-[0.35em] text-lg font-bold px-4 py-3 rounded-xl bg-slate-900 border border-white/10 text-white focus:outline-none focus:border-amber-400" />
-      <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl font-gaming font-bold text-base uppercase tracking-wider bg-amber-400 text-slate-950">
+             class="w-full text-center tracking-[0.35em] text-lg font-bold px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-cyan-400" />
+      <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl font-gaming font-bold text-base uppercase tracking-wider bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
         Unlock Dashboard
       </button>
       <p id="pinError" class="text-xs text-rose-400 hidden">Wrong PIN. Try again.</p>
@@ -45,13 +49,12 @@
 
   <!-- Admin Dashboard -->
   <div id="adminApp" class="hidden">
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#07090f]/90 border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#060911]/90 border-b border-cyan-400/15 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-gaming font-bold text-slate-950 text-xl">
-          G
-        </div>
+        <img src="./icon-512.png" alt="Gami-lly Icon"
+             class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shadow-md shadow-cyan-500/15" />
         <div>
-          <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-amber-400">PRO</span></h1>
+          <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-cyan-400">PRO</span></h1>
           <p class="text-[11px] text-slate-400 mt-0.5">Orders • Stock • Prices</p>
         </div>
       </div>
@@ -64,13 +67,13 @@
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
       <!-- Top Admin Sections -->
       <div class="grid grid-cols-3 gap-2">
-        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">
+        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
           Orders
         </button>
-        <button onclick="switchAdminTab('packages')" id="atab-packages" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">
+        <button onclick="switchAdminTab('packages')" id="atab-packages" class="py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">
           Packages &amp; Rates
         </button>
-        <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">
+        <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">
           Store &amp; Wallets
         </button>
       </div>
@@ -94,13 +97,13 @@
 
         <div class="space-y-2.5">
           <input id="searchInput" type="text" oninput="renderOrders()" placeholder="Search by Player ID, TID, or Pack..."
-                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400" />
 
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             <button onclick="setStatusFilter('Pending')" id="st-Pending" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Pending</button>
-            <button onclick="setStatusFilter('Completed')" id="st-Completed" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Completed</button>
-            <button onclick="setStatusFilter('Rejected')" id="st-Rejected" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Rejected</button>
-            <button onclick="setStatusFilter('All')" id="st-All" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">All Orders</button>
+            <button onclick="setStatusFilter('Completed')" id="st-Completed" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">Completed</button>
+            <button onclick="setStatusFilter('Rejected')" id="st-Rejected" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">Rejected</button>
+            <button onclick="setStatusFilter('All')" id="st-All" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">All Orders</button>
           </div>
         </div>
 
@@ -126,21 +129,21 @@
           </div>
 
           <!-- Add New Pack Form -->
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2">
-            <div class="text-[11px] font-semibold text-amber-300">Add New Pack</div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-2">
+            <div class="text-[11px] font-semibold text-cyan-300">Add New Pack</div>
             <div class="grid grid-cols-2 gap-2">
-              <select id="newPackGame" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white">
+              <select id="newPackGame" class="px-2.5 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs text-white">
                 <option value="PUBG UC">PUBG UC</option>
                 <option value="Free Fire">Free Fire</option>
               </select>
               <input id="newPackName" type="text" placeholder="e.g. Weekly Pass / 100 UC"
-                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+                     class="px-2.5 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs text-white" />
               <input id="newPackPrice" type="number" placeholder="Price PKR"
-                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+                     class="px-2.5 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs text-white" />
               <input id="newPackTag" type="text" placeholder="Tag (e.g. Hot)"
-                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+                     class="px-2.5 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs text-white" />
             </div>
-            <button onclick="addNewPack()" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-400/20 border border-amber-400/40 text-amber-300">
+            <button onclick="addNewPack()" class="w-full py-2 rounded-lg text-xs font-bold bg-cyan-400/15 border border-cyan-400/35 text-cyan-300">
               + Add to List
             </button>
           </div>
@@ -154,40 +157,40 @@
         <div class="glass-card rounded-2xl p-4 space-y-4">
           <h2 class="font-gaming text-lg font-bold text-white">STORE &amp; PAYMENT SETTINGS</h2>
 
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-white/10 cursor-pointer">
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-white/10 cursor-pointer">
             <div>
               <div class="text-xs font-bold text-white">Maintenance Mode</div>
               <div class="text-[11px] text-slate-400">Pause new orders while updating rates</div>
             </div>
-            <input id="maintToggle" type="checkbox" class="w-5 h-5 accent-amber-400" />
+            <input id="maintToggle" type="checkbox" class="w-5 h-5 accent-cyan-400" />
           </label>
 
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Top Announcement Banner (Optional)</label>
             <input id="noticeInput" type="text" placeholder="e.g. Fast UC delivery active • 24/7 support"
-                   class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                   class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
           </div>
 
           <div class="space-y-2.5 pt-1">
             <div class="text-xs font-bold text-amber-300">Easypaisa Account</div>
             <div class="grid grid-cols-2 gap-2">
               <input id="epHolder" type="text" placeholder="Account Holder"
-                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                     class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
               <input id="epNumber" type="text" placeholder="03360807131"
-                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                     class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
             </div>
 
             <div class="text-xs font-bold text-cyan-300 pt-1">SadaPay Account</div>
             <div class="grid grid-cols-2 gap-2">
               <input id="spHolder" type="text" placeholder="Account Holder"
-                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                     class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
               <input id="spNumber" type="text" placeholder="03023404293"
-                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                     class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
             </div>
           </div>
 
           <button onclick="saveStoreConfig('Store & wallet settings saved!')"
-                  class="w-full py-3 rounded-xl font-gaming font-bold text-sm uppercase tracking-wider bg-amber-400 text-slate-950">
+                  class="w-full py-3 rounded-xl font-gaming font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
             Save Store Settings
           </button>
         </div>
@@ -196,7 +199,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed top-16 inset-x-4 max-w-sm mx-auto z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-xs text-white text-center shadow-xl"></div>
+  <div id="toast" class="fixed top-16 inset-x-4 max-w-sm mx-auto z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-400/40 text-xs text-white text-center shadow-xl"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -275,8 +278,8 @@
         document.getElementById(`asec-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`atab-${t}`);
         btn.className = t === tab
-          ? "py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950"
-          : "py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300";
+          ? "py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950"
+          : "py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300";
       });
     };
 
@@ -286,7 +289,7 @@
         const btn = document.getElementById(`st-${s}`);
         btn.className = s === st
           ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950"
-          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300";
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300";
       });
       renderOrders();
     };
@@ -371,14 +374,14 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex items-center justify-between gap-1">
+              <div class="p-2.5 rounded-xl bg-slate-950/90 border border-white/5 flex items-center justify-between gap-1">
                 <div class="truncate">
                   <div class="text-[10px] text-slate-400">Player ID</div>
                   <div class="font-bold text-cyan-300 truncate">${o.playerId}</div>
                 </div>
                 <button onclick="copyText('${o.playerId}', 'Player ID')" class="px-2 py-1 rounded bg-white/10 text-[10px] font-semibold">Copy</button>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex items-center justify-between gap-1">
+              <div class="p-2.5 rounded-xl bg-slate-950/90 border border-white/5 flex items-center justify-between gap-1">
                 <div class="truncate">
                   <div class="text-[10px] text-slate-400">${o.paymentMethod || "Payment"} TID</div>
                   <div class="font-bold text-white truncate">${o.tid}</div>
@@ -387,7 +390,7 @@
               </div>
             </div>
 
-            ${o.proofUrl ? `<a href="${o.proofUrl}" target="_blank" class="inline-block text-xs text-amber-300 underline">View Payment Screenshot ↗</a>` : ""}
+            ${o.proofUrl ? `<a href="${o.proofUrl}" target="_blank" class="inline-block text-xs text-cyan-300 underline">View Payment Screenshot ↗</a>` : ""}
 
             <div class="flex items-center gap-2 pt-1">
               <button onclick="updateOrderStatus('${o.id}', 'Completed')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
@@ -424,11 +427,11 @@
 
             <div class="grid grid-cols-3 gap-2">
               <input type="text" value="${p.name}" onchange="editPackField(${idx}, 'name', this.value)"
-                     placeholder="Pack Name" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white" />
+                     placeholder="Pack Name" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
               <input type="number" value="${p.price}" onchange="editPackField(${idx}, 'price', Number(this.value || 0))"
-                     placeholder="PKR" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-amber-300 font-bold" />
+                     placeholder="PKR" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-amber-300 font-bold" />
               <input type="text" value="${p.tag || ""}" onchange="editPackField(${idx}, 'tag', this.value)"
-                     placeholder="Tag" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-300" />
+                     placeholder="Tag" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-slate-300" />
             </div>
           </div>
         `;
@@ -511,7 +514,6 @@
       }
     };
 
-    // Populate default wallet fields initially
     document.getElementById("epHolder").value = "Muzamil Akhtar";
     document.getElementById("epNumber").value = "03360807131";
     document.getElementById("spHolder").value = "Akhtar Ali";
