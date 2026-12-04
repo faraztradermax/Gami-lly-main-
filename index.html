@@ -71,7 +71,7 @@
         </span>
         <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-amber-400">FF DIAMONDS</span></h2>
         <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-          Enter your Player ID, pick a UC, Diamond pack, or Membership, pay via Easypaisa or SadaPay, and track status live.
+          Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa or SadaPay, and track status live.
         </p>
       </div>
 
@@ -231,11 +231,7 @@
       { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5" },
       { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6" },
       { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7" },
-      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8" },
-
-      // Free Fire Memberships
-      { id: "ff-weekly", game: "Free Fire", name: "Weekly Membership", SOLD_OUT: 0, tag: "7 Days Deal" },
-      { id: "ff-monthly", game: "Free Fire", name: "Monthly Membership", SOLD_OUT: 0, tag: "30 Days Deal" }
+      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8" }
     ];
 
     const PAYMENT_METHODS = [
@@ -292,7 +288,7 @@
               <span class="text-[10px] text-slate-400">${p.tag}</span>
             </div>
             <div class="font-gaming text-xl font-bold text-white mt-2 leading-tight">${p.name}</div>
-            <div class="text-sm font-semibold text-amber-400 mt-1">PKR ${p.price.toLocaleString()}</div>
+            <div class="text-sm font-semibold text-amber-400 mt-1">PKR ${Number(p.price || 0).toLocaleString()}</div>
           </button>
         `;
       }).join("");
@@ -326,7 +322,7 @@
     window.openOrderModal = function(packId) {
       selectedPack = PACKAGES.find(p => p.id === packId) || PACKAGES[0];
       document.getElementById("modalGameBadge").textContent = `${selectedPack.game} • Checkout`;
-      document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${selectedPack.price.toLocaleString()}`;
+      document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${Number(selectedPack.price || 0).toLocaleString()}`;
       document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
       const savedUid = localStorage.getItem("gamilly_last_uid");
       if (savedUid) document.getElementById("playerIdInput").value = savedUid;
