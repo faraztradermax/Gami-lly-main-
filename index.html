@@ -52,18 +52,25 @@
 <body class="min-h-screen pb-24 selection:bg-cyan-400/25">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#060911]/88 border-b border-cyan-400/15 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#060911]/88 border-b border-cyan-400/15 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
       <img src="./icon-512.png" alt="Gami-lly Icon"
-           class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shadow-md shadow-cyan-500/15" />
-      <div>
+           class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shadow-md shadow-cyan-500/15 shrink-0" />
+      <div class="min-w-0">
         <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">GAMI-LLY <span class="text-cyan-400 text-xs align-top">PRO</span></h1>
-        <p class="text-[11px] text-slate-400 mt-0.5">UC &amp; Diamonds Top-Up</p>
+        <p id="userSubText" class="text-[11px] text-slate-400 mt-0.5 truncate">UC &amp; Diamonds Top-Up</p>
       </div>
     </div>
-    <div id="authBadge" class="flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-200">
-      <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-      <span>Connecting...</span>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="authActionBtn" onclick="openAuthModal('login')"
+              class="text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
+        Login / Sign Up
+      </button>
+      <button id="logoutBtn" onclick="logoutUser()"
+              class="hidden text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300">
+        Logout
+      </button>
     </div>
   </header>
 
@@ -84,11 +91,11 @@
           <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-cyan-400/15 blur-2xl"></div>
           <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
           <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-            Shield Protected • Fast Delivery
+            Shield Protected • Private Orders
           </span>
           <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-cyan-400">FF DIAMONDS</span></h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa or SadaPay, and track status live.
+            Login with your Email &amp; Password to create your own account, pick a pack, pay via Easypaisa or SadaPay, and track only your own orders.
           </p>
         </div>
 
@@ -119,11 +126,14 @@
     <section id="tab-orders" class="tab-panel hidden space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="font-gaming text-xl font-bold tracking-wide text-white">MY ORDERS</h2>
-        <span class="text-xs text-cyan-400">Real-Time Sync</span>
+        <span class="text-xs text-cyan-400">Private Account</span>
       </div>
       <div id="ordersList" class="space-y-3">
-        <div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">
-          Loading your orders...
+        <div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400 space-y-3">
+          <p>Login with your Email &amp; Password to view your private order history.</p>
+          <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
+            Login / Create Account
+          </button>
         </div>
       </div>
     </section>
@@ -143,6 +153,49 @@
     </section>
 
   </main>
+
+  <!-- Email & Password Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center px-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 space-y-4 border-cyan-400/25">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Account Access</span>
+          <h3 id="authModalTitle" class="font-gaming text-2xl font-bold text-white">LOGIN ACCOUNT</h3>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/90 border border-white/10">
+        <button type="button" id="modeLoginBtn" onclick="switchAuthMode('login')"
+                class="py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950">
+          Login
+        </button>
+        <button type="button" id="modeSignupBtn" onclick="switchAuthMode('signup')"
+                class="py-2 rounded-lg text-xs font-semibold text-slate-300">
+          Create Account
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+          <input id="authEmailInput" type="email" autocomplete="email" placeholder="you@example.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+          <input id="authPassInput" type="password" autocomplete="current-password" placeholder="Minimum 6 characters"
+                 onkeydown="if(event.key==='Enter') submitAuth()"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400" />
+        </div>
+      </div>
+
+      <button id="authSubmitBtn" onclick="submitAuth()"
+              class="w-full py-3 rounded-xl font-gaming font-bold text-base uppercase tracking-wider bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
+        Login Now
+      </button>
+    </div>
+  </div>
 
   <!-- Order Bottom Sheet Modal -->
   <div id="orderModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
@@ -217,8 +270,23 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      onSnapshot,
+      doc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbmPhQHRqDBQN12s4u3fG4h1VU8B1KXjI",
@@ -254,10 +322,11 @@
       { id: "SadaPay", title: "SadaPay", holder: "Akhtar Ali", number: "03023404293" }
     ];
 
-    let app, auth, db, currentUser = null;
+    let app, auth, db, currentUser = null, unsubscribeOrders = null;
     let packages = [...DEFAULT_PACKAGES];
     let paymentMethods = [...DEFAULT_PAYMENTS];
     let currentFilter = "All";
+    let authMode = "login";
     let selectedPack = packages[0];
     let selectedPayment = paymentMethods[0];
 
@@ -276,6 +345,67 @@
         nav.classList.toggle("text-amber-400", t === tabName);
         nav.classList.toggle("text-slate-400", t !== tabName);
       });
+    };
+
+    window.openAuthModal = function(mode = "login") {
+      switchAuthMode(mode);
+      document.getElementById("authModal").classList.remove("hidden");
+    };
+
+    window.closeAuthModal = function() {
+      document.getElementById("authModal").classList.add("hidden");
+    };
+
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      const isLogin = mode === "login";
+      document.getElementById("authModalTitle").textContent = isLogin ? "LOGIN ACCOUNT" : "CREATE ACCOUNT";
+      document.getElementById("authSubmitBtn").textContent = isLogin ? "Login Now" : "Create Account";
+      document.getElementById("modeLoginBtn").className = isLogin
+        ? "py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-300";
+      document.getElementById("modeSignupBtn").className = !isLogin
+        ? "py-2 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-300";
+    };
+
+    window.submitAuth = async function() {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const pass = document.getElementById("authPassInput").value;
+      if (!email) return showToast("Please enter your email address");
+      if (!pass || pass.length < 6) return showToast("Password must be at least 6 characters");
+
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Please wait...";
+
+      try {
+        if (authMode === "signup") {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          showToast("Account created! You are logged in.");
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast("Logged in successfully!");
+        }
+        document.getElementById("authPassInput").value = "";
+        closeAuthModal();
+      } catch (err) {
+        console.error(err);
+        showToast(err.code || err.message || "Authentication failed");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "login" ? "Login Now" : "Create Account";
+      }
+    };
+
+    window.logoutUser = async function() {
+      try {
+        await signOut(auth);
+        showToast("Logged out");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not log out");
+      }
     };
 
     window.setGameFilter = function(game) {
@@ -356,6 +486,11 @@
     };
 
     window.openOrderModal = function(packId) {
+      if (!currentUser) {
+        showToast("Please login or create an account first");
+        openAuthModal("login");
+        return;
+      }
       const found = packages.find(p => p.id === packId);
       if (!found || found.available === false) {
         return showToast("This package is currently Sold Out");
@@ -364,7 +499,7 @@
       document.getElementById("modalGameBadge").textContent = `${selectedPack.game} • Checkout`;
       document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${Number(selectedPack.price || 0).toLocaleString()}`;
       document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
-      const savedUid = localStorage.getItem("gamilly_last_uid");
+      const savedUid = localStorage.getItem(`gamilly_uid_${currentUser.uid}`);
       if (savedUid) document.getElementById("playerIdInput").value = savedUid;
       renderPaymentMethods();
       document.getElementById("orderModal").classList.remove("hidden");
@@ -384,24 +519,29 @@
     }
 
     window.submitOrder = async function() {
+      if (!currentUser) {
+        openAuthModal("login");
+        return showToast("Please login first to place an order");
+      }
+
       const uid = document.getElementById("playerIdInput").value.trim();
       const tid = document.getElementById("tidInput").value.trim();
       const file = document.getElementById("proofInput").files[0];
 
       if (!uid) return showToast("Please enter your Player ID");
       if (!tid) return showToast("Please enter Transaction ID (TID)");
-      if (!currentUser) return showToast("Connecting to server, try again in a second");
 
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
       btn.textContent = "Submitting...";
 
       try {
-        localStorage.setItem("gamilly_last_uid", uid);
+        localStorage.setItem(`gamilly_uid_${currentUser.uid}`, uid);
         const proofUrl = await uploadProofIfSelected(file);
 
         await addDoc(collection(db, "orders"), {
           userId: currentUser.uid,
+          userEmail: currentUser.email || "",
           game: selectedPack.game,
           playerId: uid,
           packageName: selectedPack.name,
@@ -417,10 +557,10 @@
         document.getElementById("proofInput").value = "";
         closeOrderModal();
         switchTab("orders");
-        showToast("Order submitted! Tracking live.");
+        showToast("Order submitted under your account!");
       } catch (err) {
         console.error(err);
-        showToast("Could not submit order. Check Firestore rules/config.");
+        showToast("Could not submit order. Check Firestore rules.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Submit Order";
@@ -457,16 +597,26 @@
       });
     }
 
-    function listenToOrders(uid) {
-      const q = query(collection(db, "orders"), where("userId", "==", uid), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snap) => {
+    function listenToMyOrders(uid) {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+
+      const q = query(collection(db, "orders"), where("userId", "==", uid));
+      unsubscribeOrders = onSnapshot(q, (snap) => {
         const list = document.getElementById("ordersList");
         if (snap.empty) {
-          list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No orders yet. Pick a pack from Store!</div>`;
+          list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No orders in your account yet. Pick a pack from Store!</div>`;
           return;
         }
-        list.innerHTML = snap.docs.map(doc => {
-          const o = doc.data();
+
+        const docs = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(o => o.userId === uid)
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        list.innerHTML = docs.map(o => {
           const statusStyle = o.status === "Completed"
             ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
             : o.status === "Rejected"
@@ -486,8 +636,38 @@
         }).join("");
       }, (err) => {
         console.error(err);
-        document.getElementById("ordersList").innerHTML = `<div class="glass-card rounded-2xl p-4 text-xs text-rose-300">Unable to load orders yet. Verify Firestore rules & Anonymous Auth.</div>`;
+        document.getElementById("ordersList").innerHTML = `<div class="glass-card rounded-2xl p-4 text-xs text-rose-300">Unable to load your orders. Check Firestore rules.</div>`;
       });
+    }
+
+    function updateAuthUI(user) {
+      const subText = document.getElementById("userSubText");
+      const authBtn = document.getElementById("authActionBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const ordersList = document.getElementById("ordersList");
+
+      if (user) {
+        subText.textContent = user.email || "Account Active";
+        authBtn.textContent = "Account";
+        logoutBtn.classList.remove("hidden");
+        listenToMyOrders(user.uid);
+      } else {
+        if (unsubscribeOrders) {
+          unsubscribeOrders();
+          unsubscribeOrders = null;
+        }
+        subText.textContent = "Login for Private Orders";
+        authBtn.textContent = "Login / Sign Up";
+        logoutBtn.classList.add("hidden");
+        ordersList.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400 space-y-3">
+            <p>Login with your Email &amp; Password to view your private order history.</p>
+            <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
+              Login / Create Account
+            </button>
+          </div>
+        `;
+      }
     }
 
     renderPackages();
@@ -498,16 +678,8 @@
     listenToStoreConfig();
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUser = user;
-        document.getElementById("authBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span><span>Live</span>`;
-        listenToOrders(user.uid);
-      }
-    });
-
-    signInAnonymously(auth).catch((err) => {
-      console.error(err);
-      document.getElementById("authBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>${err.code || "Auth Error"}</span>`;
+      currentUser = user;
+      updateAuthUI(user);
     });
   </script>
 </body>
