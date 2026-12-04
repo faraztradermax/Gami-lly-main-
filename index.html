@@ -71,7 +71,7 @@
         </span>
         <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-amber-400">FF DIAMONDS</span></h2>
         <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-          Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa / JazzCash / Bank, and track status live.
+          Enter your Player ID, pick a UC, Diamond pack, or Membership, pay via Easypaisa or SadaPay, and track status live.
         </p>
       </div>
 
@@ -145,7 +145,7 @@
 
       <div>
         <label class="block text-xs font-medium text-slate-300 mb-1.5">Payment Method</label>
-        <div id="paymentMethods" class="grid grid-cols-3 gap-2"></div>
+        <div id="paymentMethods" class="grid grid-cols-2 gap-2"></div>
         <div id="paymentAccountBox" class="mt-2.5 p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-between">
           <div>
             <p id="accHolderText" class="text-xs font-semibold text-amber-200">Easypaisa • Muzamil Akhtar</p>
@@ -224,20 +224,23 @@
       { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max" },
 
       // Free Fire Diamond Packs (8 Packages)
-      { id: "ff-100", game: "Free Fire", name: "100 Diamonds", price: 100, tag: "FF Pack 1" },
-      { id: "ff-200", game: "Free Fire", name: "200 Diamonds", price: 200, tag: "FF Pack 2" },
-      { id: "ff-300", game: "Free Fire", name: "300 Diamonds", price: 300, tag: "FF Pack 3" },
-      { id: "ff-400", game: "Free Fire", name: "400 Diamonds", price: 400, tag: "FF Pack 4" },
-      { id: "ff-500", game: "Free Fire", name: "500 Diamonds", price: 500, tag: "FF Pack 5" },
-      { id: "ff-600", game: "Free Fire", name: "600 Diamonds", price: 600, tag: "FF Pack 6" },
-      { id: "ff-700", game: "Free Fire", name: "700 Diamonds", price: 700, tag: "FF Pack 7" },
-      { id: "ff-800", game: "Free Fire", name: "800 Diamonds", price: 800, tag: "FF Pack 8" }
+      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 32, tag: "FF Pack 1" },
+      { id: "ff-200", game: "Free Fire", name: "35 Diamonds", price: 72, tag: "FF Pack 2" },
+      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 143, tag: "FF Pack 3" },
+      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 283, tag: "FF Pack 4" },
+      { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5" },
+      { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6" },
+      { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7" },
+      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8" },
+
+      // Free Fire Memberships
+      { id: "ff-weekly", game: "Free Fire", name: "Weekly Membership", SOLD_OUT: N/A, tag: "7 Days Deal" },
+      { id: "ff-monthly", game: "Free Fire", name: "Monthly Membership", SOLD_OUT: N/A, tag: "30 Days Deal" }
     ];
 
     const PAYMENT_METHODS = [
       { id: "Easypaisa", title: "Easypaisa", holder: "Muzamil Akhtar", number: "03360807131" },
-      { id: "JazzCash", title: "JazzCash", holder: "Muzamil Akhtar", number: "03360807131" },
-      { id: "Bank / IBFT", title: "Bank / Wallet", holder: "Muzamil Akhtar", number: "03360807131" }
+      { id: "SadaPay", title: "SadaPay", holder: "Akhtar Ali", number: "03023404293" }
     ];
 
     let app, auth, db, currentUser = null;
@@ -288,8 +291,8 @@
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
               <span class="text-[10px] text-slate-400">${p.tag}</span>
             </div>
-            <div class="font-gaming text-2xl font-bold text-white mt-2">${p.name}</div>
-            <div class="text-sm font-semibold text-amber-400 mt-0.5">PKR ${p.price.toLocaleString()}</div>
+            <div class="font-gaming text-xl font-bold text-white mt-2 leading-tight">${p.name}</div>
+            <div class="text-sm font-semibold text-amber-400 mt-1">PKR ${p.price.toLocaleString()}</div>
           </button>
         `;
       }).join("");
@@ -301,7 +304,7 @@
         const active = m.id === selectedPayment.id;
         return `
           <button type="button" onclick="selectPayment('${m.id}')"
-            class="py-2 px-2 rounded-xl text-xs font-semibold border transition ${active ? 'bg-amber-400/15 border-amber-400 text-amber-300' : 'bg-slate-900 border-white/10 text-slate-400'}">
+            class="py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${active ? 'bg-amber-400/15 border-amber-400 text-amber-300' : 'bg-slate-900 border-white/10 text-slate-400'}">
             ${m.title}
           </button>
         `;
@@ -404,7 +407,7 @@
             ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
             : "bg-amber-500/15 text-amber-300 border-amber-500/30";
           return `
-                         <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
               <div>
                 <div class="text-[10px] font-bold uppercase text-cyan-300">${o.game || "Game Top-Up"}</div>
                 <div class="font-gaming text-lg font-bold text-white">${o.packageName} <span class="text-xs font-sans font-normal text-slate-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span></div>
@@ -442,4 +445,3 @@
   </script>
 </body>
 </html>
-
