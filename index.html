@@ -6,6 +6,8 @@
   <title>Gami-lly — UC &amp; Diamonds Top-Up</title>
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#060911" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -145,7 +147,7 @@
         <p class="text-xs text-slate-300 leading-relaxed">
           Need help with a pending order, wrong Player ID, or bulk reseller rates? Reach out directly.
         </p>
-        <a id="whatsappBtn" href="https://wa.me/923418097023" target="_blank"
+        <a id="whatsappBtn" href="https://wa.me/923360807131" target="_blank"
            class="block w-full text-center py-3 rounded-xl font-semibold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
           Chat on WhatsApp
         </a>
@@ -301,6 +303,8 @@
       appId: "1:1008537906028:web:71997d0e7add2adef46149"
     };
 
+    const TELEGRAM_BOT_TOKEN = "9269542748:AAGmcDsWtvvjUip6gE16tXyloyI-ZH9v2iY";
+    const TELEGRAM_CHAT_ID = "6603578223";
     const IMGBB_API_KEY = "";
 
     const DEFAULT_PACKAGES = [
@@ -341,6 +345,34 @@
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    async function sendTelegramOrderAlert(orderData) {
+      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+      const text = [
+        "🔔 *NEW GAMI-LLY ORDER*",
+        `🎮 *Game:* ${orderData.game}`,
+        `📦 *Pack:* ${orderData.packageName} (PKR ${Number(orderData.amountPkr || 0).toLocaleString()})`,
+        `🆔 *Player ID:* \`${orderData.playerId}\``,
+        `💳 *Method:* ${orderData.paymentMethod}`,
+        `🧾 *TID:* \`${orderData.tid}\``,
+        `📧 *User:* ${orderData.userEmail || "Account User"}`,
+        orderData.proofUrl ? `🖼 *Proof:* ${orderData.proofUrl}` : ""
+      ].filter(Boolean).join("\n");
+
+      try {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text,
+            parse_mode: "Markdown"
+          })
+        });
+      } catch (err) {
+        console.warn("Telegram alert failed:", err);
+      }
     }
 
     window.switchTab = function(tabName) {
@@ -554,7 +586,7 @@
         localStorage.setItem(`gamilly_uid_${currentUser.uid}`, uid);
         const proofUrl = await uploadProofIfSelected(file);
 
-        await addDoc(collection(db, "orders"), {
+        const orderPayload = {
           userId: currentUser.uid,
           userEmail: currentUser.email || "",
           game: selectedPack.game,
@@ -566,7 +598,10 @@
           proofUrl,
           status: "Pending",
           createdAt: serverTimestamp()
-        });
+        };
+
+        await addDoc(collection(db, "orders"), orderPayload);
+        await sendTelegramOrderAlert(orderPayload);
 
         document.getElementById("tidInput").value = "";
         document.getElementById("proofInput").value = "";
