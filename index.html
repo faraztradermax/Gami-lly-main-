@@ -404,4 +404,42 @@
             ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
             : "bg-amber-500/15 text-amber-300 border-amber-500/30";
           return `
-            <div class="glass-card rounded-2xl 
+                         <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-cyan-300">${o.game || "Game Top-Up"}</div>
+                <div class="font-gaming text-lg font-bold text-white">${o.packageName} <span class="text-xs font-sans font-normal text-slate-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span></div>
+                <div class="text-xs text-slate-300 mt-0.5">Player ID: <span class="font-semibold text-cyan-300">${o.playerId}</span></div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${o.paymentMethod} • TID: ${o.tid}</div>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full border ${statusStyle}">${o.status || "Pending"}</span>
+            </div>
+          `;
+        }).join("");
+      }, (err) => {
+        console.error(err);
+        document.getElementById("ordersList").innerHTML = `<div class="glass-card rounded-2xl p-4 text-xs text-rose-300">Unable to load orders yet. Verify Firestore rules & Anonymous Auth.</div>`;
+      });
+    }
+
+    renderPackages();
+
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById("authBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Live</span>`;
+        listenToOrders(user.uid);
+      }
+    });
+
+    signInAnonymously(auth).catch((err) => {
+      console.error(err);
+      document.getElementById("authBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>${err.code || "Auth Error"}</span>`;
+    });
+  </script>
+</body>
+</html>
+
