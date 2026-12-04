@@ -63,37 +63,46 @@
 
     <!-- STORE TAB -->
     <section id="tab-store" class="tab-panel space-y-5">
-      <div class="relative overflow-hidden rounded-2xl p-5 glass-card border-amber-400/20">
-        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
-        <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-cyan-400/10 blur-2xl"></div>
-        <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">
-          Fast Delivery • Verified Store
-        </span>
-        <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-amber-400">FF DIAMONDS</span></h2>
-        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-          Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa or SadaPay, and track status live.
-        </p>
+      <div id="noticeBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-cyan-500/10 border border-cyan-400/30 text-cyan-200"></div>
+
+      <div id="maintenanceBox" class="hidden glass-card rounded-2xl p-5 border-rose-500/30 text-center space-y-1.5">
+        <div class="font-gaming text-xl font-bold text-rose-400">STORE TEMPORARILY PAUSED</div>
+        <p class="text-xs text-slate-300">Rates or stock are being updated. Please check back in a few minutes.</p>
       </div>
 
-      <!-- Game Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button onclick="setGameFilter('All')" id="filter-All" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition">
-          All Packs
-        </button>
-        <button onclick="setGameFilter('PUBG UC')" id="filter-PUBG UC" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-amber-400/40 transition">
-          PUBG UC
-        </button>
-        <button onclick="setGameFilter('Free Fire')" id="filter-Free Fire" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-cyan-400/40 transition">
-          Free Fire Diamonds
-        </button>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 id="sectionTitle" class="font-gaming text-base font-bold uppercase tracking-wider text-slate-200">Select Pack</h3>
-          <span class="text-xs text-cyan-400">PKR Rates</span>
+      <div id="storeContent" class="space-y-5">
+        <div class="relative overflow-hidden rounded-2xl p-5 glass-card border-amber-400/20">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
+          <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-cyan-400/10 blur-2xl"></div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">
+            Fast Delivery • Verified Store
+          </span>
+          <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-amber-400">FF DIAMONDS</span></h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Enter your Player ID, pick a UC or Diamond pack, pay via Easypaisa or SadaPay, and track status live.
+          </p>
         </div>
-        <div id="packagesGrid" class="grid grid-cols-2 gap-3"></div>
+
+        <!-- Game Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setGameFilter('All')" id="filter-All" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition">
+            All Packs
+          </button>
+          <button onclick="setGameFilter('PUBG UC')" id="filter-PUBG UC" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-amber-400/40 transition">
+            PUBG UC
+          </button>
+          <button onclick="setGameFilter('Free Fire')" id="filter-Free Fire" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300 hover:border-cyan-400/40 transition">
+            Free Fire Diamonds
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="sectionTitle" class="font-gaming text-base font-bold uppercase tracking-wider text-slate-200">Select Pack</h3>
+            <span class="text-xs text-cyan-400">PKR Rates</span>
+          </div>
+          <div id="packagesGrid" class="grid grid-cols-2 gap-3"></div>
+        </div>
       </div>
     </section>
 
@@ -200,7 +209,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbmPhQHRqDBQN12s4u3fG4h1VU8B1KXjI",
@@ -213,36 +222,35 @@
 
     const IMGBB_API_KEY = "";
 
-    // Baad mein yahan apni marzi ke real PKR rates edit kar lena
-    const PACKAGES = [
-      // PUBG Mobile UC Packs
-      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter" },
-      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular" },
-      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 3450, tag: "Best Value" },
-      { id: "uc-1800", game: "PUBG UC", name: "1,800 UC", price: 9100, tag: "Pro" },
-      { id: "uc-3850", game: "PUBG UC", name: "3,850 UC", price: 18200, tag: "Squad" },
-      { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max" },
+    const DEFAULT_PACKAGES = [
+      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter", available: true },
+      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular", available: true },
+      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 3450, tag: "Best Value", available: true },
+      { id: "uc-1800", game: "PUBG UC", name: "1,800 UC", price: 9100, tag: "Pro", available: true },
+      { id: "uc-3850", game: "PUBG UC", name: "3,850 UC", price: 18200, tag: "Squad", available: true },
+      { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max", available: true },
 
-      // Free Fire Diamond Packs (8 Packages)
-      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 32, tag: "FF Pack 1" },
-      { id: "ff-200", game: "Free Fire", name: "35 Diamonds", price: 72, tag: "FF Pack 2" },
-      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 143, tag: "FF Pack 3" },
-      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 283, tag: "FF Pack 4" },
-      { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5" },
-      { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6" },
-      { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7" },
-      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8" }
+      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 32, tag: "FF Pack 1", available: true },
+      { id: "ff-200", game: "Free Fire", name: "35 Diamonds", price: 72, tag: "FF Pack 2", available: true },
+      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 143, tag: "FF Pack 3", available: true },
+      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 283, tag: "FF Pack 4", available: true },
+      { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5", available: true },
+      { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6", available: true },
+      { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7", available: true },
+      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8", available: true }
     ];
 
-    const PAYMENT_METHODS = [
+    const DEFAULT_PAYMENTS = [
       { id: "Easypaisa", title: "Easypaisa", holder: "Muzamil Akhtar", number: "03360807131" },
       { id: "SadaPay", title: "SadaPay", holder: "Akhtar Ali", number: "03023404293" }
     ];
 
     let app, auth, db, currentUser = null;
+    let packages = [...DEFAULT_PACKAGES];
+    let paymentMethods = [...DEFAULT_PAYMENTS];
     let currentFilter = "All";
-    let selectedPack = PACKAGES[0];
-    let selectedPayment = PAYMENT_METHODS[0];
+    let selectedPack = packages[0];
+    let selectedPayment = paymentMethods[0];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -277,15 +285,30 @@
 
     function renderPackages() {
       const grid = document.getElementById("packagesGrid");
-      const items = currentFilter === "All" ? PACKAGES : PACKAGES.filter(p => p.game === currentFilter);
+      const items = currentFilter === "All" ? packages : packages.filter(p => p.game === currentFilter);
       grid.innerHTML = items.map(p => {
+        const isAvailable = p.available !== false;
         const isFF = p.game === "Free Fire";
         const badgeStyle = isFF ? "bg-cyan-400/15 text-cyan-300" : "bg-amber-400/15 text-amber-300";
+
+        if (!isAvailable) {
+          return `
+            <div onclick="showToast('${p.name} is currently Sold Out')" class="glass-card rounded-2xl p-4 text-left opacity-55 cursor-not-allowed relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Sold Out</span>
+              </div>
+              <div class="font-gaming text-xl font-bold text-slate-300 mt-2 leading-tight">${p.name}</div>
+              <div class="text-sm font-semibold text-slate-400 mt-1">PKR ${Number(p.price || 0).toLocaleString()}</div>
+            </div>
+          `;
+        }
+
         return `
           <button onclick="openOrderModal('${p.id}')" class="glass-card rounded-2xl p-4 text-left hover:border-amber-400/50 transition active:scale-[0.98]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
-              <span class="text-[10px] text-slate-400">${p.tag}</span>
+              <span class="text-[10px] text-slate-400">${p.tag || ""}</span>
             </div>
             <div class="font-gaming text-xl font-bold text-white mt-2 leading-tight">${p.name}</div>
             <div class="text-sm font-semibold text-amber-400 mt-1">PKR ${Number(p.price || 0).toLocaleString()}</div>
@@ -295,8 +318,11 @@
     }
 
     function renderPaymentMethods() {
+      if (!paymentMethods.length) paymentMethods = [...DEFAULT_PAYMENTS];
+      if (!paymentMethods.some(m => m.id === selectedPayment?.id)) selectedPayment = paymentMethods[0];
+
       const wrap = document.getElementById("paymentMethods");
-      wrap.innerHTML = PAYMENT_METHODS.map(m => {
+      wrap.innerHTML = paymentMethods.map(m => {
         const active = m.id === selectedPayment.id;
         return `
           <button type="button" onclick="selectPayment('${m.id}')"
@@ -310,7 +336,7 @@
     }
 
     window.selectPayment = function(id) {
-      selectedPayment = PAYMENT_METHODS.find(m => m.id === id) || PAYMENT_METHODS[0];
+      selectedPayment = paymentMethods.find(m => m.id === id) || paymentMethods[0];
       renderPaymentMethods();
     };
 
@@ -320,7 +346,11 @@
     };
 
     window.openOrderModal = function(packId) {
-      selectedPack = PACKAGES.find(p => p.id === packId) || PACKAGES[0];
+      const found = packages.find(p => p.id === packId);
+      if (!found || found.available === false) {
+        return showToast("This package is currently Sold Out");
+      }
+      selectedPack = found;
       document.getElementById("modalGameBadge").textContent = `${selectedPack.game} • Checkout`;
       document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${Number(selectedPack.price || 0).toLocaleString()}`;
       document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
@@ -365,7 +395,7 @@
           game: selectedPack.game,
           playerId: uid,
           packageName: selectedPack.name,
-          amountPkr: selectedPack.price,
+          amountPkr: Number(selectedPack.price || 0),
           paymentMethod: selectedPayment.id,
           tid,
           proofUrl,
@@ -386,6 +416,36 @@
         btn.textContent = "Submit Order";
       }
     };
+
+    function listenToStoreConfig() {
+      onSnapshot(doc(db, "settings", "storeConfig"), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (Array.isArray(data.packages) && data.packages.length) {
+          packages = data.packages;
+          renderPackages();
+        }
+        if (Array.isArray(data.payments) && data.payments.length) {
+          paymentMethods = data.payments;
+          renderPaymentMethods();
+        }
+
+        const noticeEl = document.getElementById("noticeBanner");
+        if (data.notice && data.notice.trim()) {
+          noticeEl.textContent = data.notice.trim();
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+
+        const isPaused = Boolean(data.maintenance);
+        document.getElementById("maintenanceBox").classList.toggle("hidden", !isPaused);
+        document.getElementById("storeContent").classList.toggle("hidden", isPaused);
+      }, (err) => {
+        console.warn("Store config listener:", err);
+      });
+    }
 
     function listenToOrders(uid) {
       const q = query(collection(db, "orders"), where("userId", "==", uid), orderBy("createdAt", "desc"));
@@ -425,6 +485,7 @@
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
+    listenToStoreConfig();
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
