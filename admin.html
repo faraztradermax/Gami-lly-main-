@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gami-lly Admin — Order Control</title>
+  <title>Gami-lly Admin — Control Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-12 selection:bg-amber-400/30">
+<body class="min-h-screen pb-16 selection:bg-amber-400/30">
 
   <!-- PIN Lock Screen -->
   <div id="pinScreen" class="fixed inset-0 z-50 bg-[#07090f] flex items-center justify-center px-4">
@@ -31,7 +31,7 @@
       </div>
       <div>
         <h1 class="font-gaming text-2xl font-bold text-white">GAMI-LLY ADMIN</h1>
-        <p class="text-xs text-slate-400 mt-1">Enter Admin PIN to manage live orders</p>
+        <p class="text-xs text-slate-400 mt-1">Enter Admin PIN to manage store &amp; orders</p>
       </div>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN"
              onkeydown="if(event.key==='Enter') unlockAdmin()"
@@ -51,8 +51,8 @@
           G
         </div>
         <div>
-          <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-amber-400">PANEL</span></h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">Gami-lly Order Manager</p>
+          <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-amber-400">PRO</span></h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Orders • Stock • Prices</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -62,39 +62,136 @@
     </header>
 
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-      <!-- Stats Row -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Pending</div>
-          <div id="statPending" class="font-gaming text-2xl font-bold text-amber-400 mt-0.5">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Completed</div>
-          <div id="statCompleted" class="font-gaming text-2xl font-bold text-emerald-400 mt-0.5">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] text-slate-400">Sales (PKR)</div>
-          <div id="statRevenue" class="font-gaming text-2xl font-bold text-cyan-400 mt-0.5">0</div>
-        </div>
+      <!-- Top Admin Sections -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">
+          Orders
+        </button>
+        <button onclick="switchAdminTab('packages')" id="atab-packages" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">
+          Packages &amp; Rates
+        </button>
+        <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">
+          Store &amp; Wallets
+        </button>
       </div>
 
-      <!-- Search & Filter -->
-      <div class="space-y-2.5">
-        <input id="searchInput" type="text" oninput="renderOrders()" placeholder="Search by Player ID, TID, or Pack..."
-               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
-
-        <div class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button onclick="setStatusFilter('Pending')" id="st-Pending" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Pending</button>
-          <button onclick="setStatusFilter('Completed')" id="st-Completed" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Completed</button>
-          <button onclick="setStatusFilter('Rejected')" id="st-Rejected" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Rejected</button>
-          <button onclick="setStatusFilter('All')" id="st-All" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">All Orders</button>
+      <!-- ORDERS SECTION -->
+      <section id="asec-orders" class="space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Pending</div>
+            <div id="statPending" class="font-gaming text-2xl font-bold text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Completed</div>
+            <div id="statCompleted" class="font-gaming text-2xl font-bold text-emerald-400 mt-0.5">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Sales (PKR)</div>
+            <div id="statRevenue" class="font-gaming text-2xl font-bold text-cyan-400 mt-0.5">0</div>
+          </div>
         </div>
-      </div>
 
-      <!-- Orders Feed -->
-      <div id="adminOrdersList" class="space-y-3">
-        <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Loading live orders...</div>
-      </div>
+        <div class="space-y-2.5">
+          <input id="searchInput" type="text" oninput="renderOrders()" placeholder="Search by Player ID, TID, or Pack..."
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button onclick="setStatusFilter('Pending')" id="st-Pending" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Pending</button>
+            <button onclick="setStatusFilter('Completed')" id="st-Completed" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Completed</button>
+            <button onclick="setStatusFilter('Rejected')" id="st-Rejected" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Rejected</button>
+            <button onclick="setStatusFilter('All')" id="st-All" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">All Orders</button>
+          </div>
+        </div>
+
+        <div id="adminOrdersList" class="space-y-3">
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Loading live orders...</div>
+        </div>
+      </section>
+
+      <!-- PACKAGES & RATES SECTION -->
+      <section id="asec-packages" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-gaming text-lg font-bold text-white">MANAGE PACKAGES</h2>
+              <p class="text-[11px] text-slate-400">Toggle stock, edit PKR price/name, then tap Save Live</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="resetDefaultPackages()" class="px-2.5 py-2 rounded-xl text-[11px] bg-white/10 text-slate-300">Reset</button>
+              <button onclick="saveStoreConfig('Catalog saved live!')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
+                Save Live
+              </button>
+            </div>
+          </div>
+
+          <!-- Add New Pack Form -->
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2">
+            <div class="text-[11px] font-semibold text-amber-300">Add New Pack</div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="newPackGame" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white">
+                <option value="PUBG UC">PUBG UC</option>
+                <option value="Free Fire">Free Fire</option>
+              </select>
+              <input id="newPackName" type="text" placeholder="e.g. Weekly Pass / 100 UC"
+                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+              <input id="newPackPrice" type="number" placeholder="Price PKR"
+                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+              <input id="newPackTag" type="text" placeholder="Tag (e.g. Hot)"
+                     class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+            </div>
+            <button onclick="addNewPack()" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-400/20 border border-amber-400/40 text-amber-300">
+              + Add to List
+            </button>
+          </div>
+        </div>
+
+        <div id="adminPackagesList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- STORE & WALLETS SECTION -->
+      <section id="asec-settings" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <h2 class="font-gaming text-lg font-bold text-white">STORE &amp; PAYMENT SETTINGS</h2>
+
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-white/10 cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-white">Maintenance Mode</div>
+              <div class="text-[11px] text-slate-400">Pause new orders while updating rates</div>
+            </div>
+            <input id="maintToggle" type="checkbox" class="w-5 h-5 accent-amber-400" />
+          </label>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Top Announcement Banner (Optional)</label>
+            <input id="noticeInput" type="text" placeholder="e.g. Fast UC delivery active • 24/7 support"
+                   class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div class="text-xs font-bold text-amber-300">Easypaisa Account</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="epHolder" type="text" placeholder="Account Holder"
+                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+              <input id="epNumber" type="text" placeholder="03360807131"
+                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+            </div>
+
+            <div class="text-xs font-bold text-cyan-300 pt-1">SadaPay Account</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="spHolder" type="text" placeholder="Account Holder"
+                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+              <input id="spNumber" type="text" placeholder="03023404293"
+                     class="px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+            </div>
+          </div>
+
+          <button onclick="saveStoreConfig('Store & wallet settings saved!')"
+                  class="w-full py-3 rounded-xl font-gaming font-bold text-sm uppercase tracking-wider bg-amber-400 text-slate-950">
+            Save Store Settings
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -104,7 +201,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const ADMIN_PIN = "28122008";
 
@@ -117,7 +214,26 @@
       appId: "1:1008537906028:web:71997d0e7add2adef46149"
     };
 
+    const DEFAULT_PACKAGES = [
+      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter", available: true },
+      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular", available: true },
+      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 3450, tag: "Best Value", available: true },
+      { id: "uc-1800", game: "PUBG UC", name: "1,800 UC", price: 9100, tag: "Pro", available: true },
+      { id: "uc-3850", game: "PUBG UC", name: "3,850 UC", price: 18200, tag: "Squad", available: true },
+      { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max", available: true },
+
+      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 32, tag: "FF Pack 1", available: true },
+      { id: "ff-200", game: "Free Fire", name: "35 Diamonds", price: 72, tag: "FF Pack 2", available: true },
+      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 143, tag: "FF Pack 3", available: true },
+      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 283, tag: "FF Pack 4", available: true },
+      { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5", available: true },
+      { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6", available: true },
+      { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7", available: true },
+      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8", available: true }
+    ];
+
     let allOrders = [];
+    let adminPackages = [...DEFAULT_PACKAGES];
     let statusFilter = "Pending";
 
     function showToast(msg) {
@@ -125,7 +241,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     window.copyText = function(text, label) {
@@ -153,6 +269,16 @@
       document.getElementById("pinScreen").classList.add("hidden");
       document.getElementById("adminApp").classList.remove("hidden");
     }
+
+    window.switchAdminTab = function(tab) {
+      ["orders", "packages", "settings"].forEach(t => {
+        document.getElementById(`asec-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`atab-${t}`);
+        btn.className = t === tab
+          ? "py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950"
+          : "py-2.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300";
+      });
+    };
 
     window.setStatusFilter = function(st) {
       statusFilter = st;
@@ -196,6 +322,12 @@
       document.getElementById("statCompleted").textContent = completedOrders.length;
       document.getElementById("statRevenue").textContent = totalRevenue.toLocaleString();
 
+      const tidCounts = {};
+      allOrders.forEach(o => {
+        const key = String(o.tid || "").trim().toLowerCase();
+        if (key) tidCounts[key] = (tidCounts[key] || 0) + 1;
+      });
+
       const filtered = allOrders.filter(o => {
         const st = o.status || "Pending";
         const matchStatus = statusFilter === "All" || st === statusFilter;
@@ -220,14 +352,16 @@
           ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
           : "bg-amber-500/15 text-amber-300 border-amber-500/30";
         const timeStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : "Just now";
+        const isDupTid = tidCounts[String(o.tid || "").trim().toLowerCase()] > 1;
 
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-400/15 text-cyan-300">${o.game || "Top-Up"}</span>
                   <span class="text-[11px] text-slate-400">${timeStr}</span>
+                  ${isDupTid ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Duplicate TID</span>` : ""}
                 </div>
                 <div class="font-gaming text-xl font-bold text-white mt-1">
                   ${o.packageName} <span class="text-sm font-sans font-semibold text-amber-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span>
@@ -271,6 +405,119 @@
       }).join("");
     };
 
+    function renderAdminPackages() {
+      const list = document.getElementById("adminPackagesList");
+      list.innerHTML = adminPackages.map((p, idx) => {
+        const isAvail = p.available !== false;
+        return `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${p.game === "Free Fire" ? "bg-cyan-400/15 text-cyan-300" : "bg-amber-400/15 text-amber-300"}">${p.game}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="togglePackStock(${idx})"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${isAvail ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-rose-500/20 text-rose-300 border-rose-500/30"}">
+                  ${isAvail ? "● Available" : "✕ Sold Out"}
+                </button>
+                <button onclick="deletePack(${idx})" class="px-2 py-1 rounded-lg text-[11px] bg-white/5 text-slate-400">🗑</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" value="${p.name}" onchange="editPackField(${idx}, 'name', this.value)"
+                     placeholder="Pack Name" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white" />
+              <input type="number" value="${p.price}" onchange="editPackField(${idx}, 'price', Number(this.value || 0))"
+                     placeholder="PKR" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-amber-300 font-bold" />
+              <input type="text" value="${p.tag || ""}" onchange="editPackField(${idx}, 'tag', this.value)"
+                     placeholder="Tag" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-300" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.togglePackStock = function(idx) {
+      adminPackages[idx].available = adminPackages[idx].available === false ? true : false;
+      renderAdminPackages();
+    };
+
+    window.editPackField = function(idx, field, value) {
+      adminPackages[idx][field] = value;
+    };
+
+    window.addNewPack = function() {
+      const game = document.getElementById("newPackGame").value;
+      const name = document.getElementById("newPackName").value.trim();
+      const price = Number(document.getElementById("newPackPrice").value || 0);
+      const tag = document.getElementById("newPackTag").value.trim() || "New";
+      if (!name || price <= 0) return showToast("Enter valid pack name & PKR price");
+
+      adminPackages.push({
+        id: `${game.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`,
+        game,
+        name,
+        price,
+        tag,
+        available: true
+      });
+      document.getElementById("newPackName").value = "";
+      document.getElementById("newPackPrice").value = "";
+      document.getElementById("newPackTag").value = "";
+      renderAdminPackages();
+      showToast("Added to list — tap Save Live to publish");
+    };
+
+    window.deletePack = function(idx) {
+      if (!confirm("Remove this package?")) return;
+      adminPackages.splice(idx, 1);
+      renderAdminPackages();
+    };
+
+    window.resetDefaultPackages = function() {
+      if (!confirm("Reset all packages back to default list?")) return;
+      adminPackages = DEFAULT_PACKAGES.map(p => ({ ...p }));
+      renderAdminPackages();
+      showToast("Reset — tap Save Live to publish");
+    };
+
+    window.saveStoreConfig = async function(doneMsg = "Saved!") {
+      try {
+        const payments = [
+          {
+            id: "Easypaisa",
+            title: "Easypaisa",
+            holder: document.getElementById("epHolder").value.trim() || "Muzamil Akhtar",
+            number: document.getElementById("epNumber").value.trim() || "03360807131"
+          },
+          {
+            id: "SadaPay",
+            title: "SadaPay",
+            holder: document.getElementById("spHolder").value.trim() || "Akhtar Ali",
+            number: document.getElementById("spNumber").value.trim() || "03023404293"
+          }
+        ];
+
+        await setDoc(doc(db, "settings", "storeConfig"), {
+          packages: adminPackages,
+          payments,
+          maintenance: document.getElementById("maintToggle").checked,
+          notice: document.getElementById("noticeInput").value.trim(),
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        showToast(doneMsg);
+      } catch (err) {
+        console.error(err);
+        showToast("Could not save settings. Check Firestore rules.");
+      }
+    };
+
+    // Populate default wallet fields initially
+    document.getElementById("epHolder").value = "Muzamil Akhtar";
+    document.getElementById("epNumber").value = "03360807131";
+    document.getElementById("spHolder").value = "Akhtar Ali";
+    document.getElementById("spNumber").value = "03023404293";
+    renderAdminPackages();
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -279,6 +526,27 @@
       if (!user) return;
       document.getElementById("connBadge").textContent = "Live";
       document.getElementById("connBadge").className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300";
+
+      onSnapshot(doc(db, "settings", "storeConfig"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (Array.isArray(d.packages) && d.packages.length) {
+          adminPackages = d.packages;
+          renderAdminPackages();
+        }
+        document.getElementById("maintToggle").checked = Boolean(d.maintenance);
+        document.getElementById("noticeInput").value = d.notice || "";
+        const ep = d.payments?.find(x => x.id === "Easypaisa");
+        const sp = d.payments?.find(x => x.id === "SadaPay");
+        if (ep) {
+          document.getElementById("epHolder").value = ep.holder || "";
+          document.getElementById("epNumber").value = ep.number || "";
+        }
+        if (sp) {
+          document.getElementById("spHolder").value = sp.holder || "";
+          document.getElementById("spNumber").value = sp.number || "";
+        }
+      });
 
       const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
       onSnapshot(q, (snap) => {
