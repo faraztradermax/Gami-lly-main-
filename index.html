@@ -303,8 +303,7 @@
       appId: "1:1008537906028:web:71997d0e7add2adef46149"
     };
 
-    const TELEGRAM_BOT_TOKEN = "9269542748:AAGmcDsWtvvjUip6gE16tXyloyI-ZH9v2iY";
-    const TELEGRAM_CHAT_ID = "6603578223";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7kGIeOAsCVjm4dhyl70hZtYt6JYpn3-Gns3ryaN9CvAbLbjOAigcVDNDVQARcZIOxxg/exec";
     const IMGBB_API_KEY = "";
 
     const DEFAULT_PACKAGES = [
@@ -347,32 +346,17 @@
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    async function sendTelegramOrderAlert(orderData) {
-      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-      const text = [
-        "🔔 *NEW GAMI-LLY ORDER*",
-        `🎮 *Game:* ${orderData.game}`,
-        `📦 *Pack:* ${orderData.packageName} (PKR ${Number(orderData.amountPkr || 0).toLocaleString()})`,
-        `🆔 *Player ID:* \`${orderData.playerId}\``,
-        `💳 *Method:* ${orderData.paymentMethod}`,
-        `🧾 *TID:* \`${orderData.tid}\``,
-        `📧 *User:* ${orderData.userEmail || "Account User"}`,
-        orderData.proofUrl ? `🖼 *Proof:* ${orderData.proofUrl}` : ""
-      ].filter(Boolean).join("\n");
+    function sendTelegramOrderAlert(orderData) {
+      if (!APPS_SCRIPT_URL) return;
 
-      try {
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: TELEGRAM_CHAT_ID,
-            text,
-            parse_mode: "Markdown"
-          })
-        });
-      } catch (err) {
-        console.warn("Telegram alert failed:", err);
-      }
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(orderData)
+      }).catch((err) => {
+        console.warn("Relay alert skipped:", err);
+      });
     }
 
     window.switchTab = function(tabName) {
@@ -601,7 +585,7 @@
         };
 
         await addDoc(collection(db, "orders"), orderPayload);
-        await sendTelegramOrderAlert(orderPayload);
+        sendTelegramOrderAlert(orderPayload);
 
         document.getElementById("tidInput").value = "";
         document.getElementById("proofInput").value = "";
