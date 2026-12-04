@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gami-lly Admin — Order Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #07090f;
+      color: #f8fafc;
+    }
+    .font-gaming { font-family: 'Rajdhani', sans-serif; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(18, 24, 39, 0.94), rgba(9, 13, 22, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12 selection:bg-amber-400/30">
+
+  <!-- PIN Lock Screen -->
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-[#07090f] flex items-center justify-center px-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-6 space-y-4 text-center border-amber-400/25">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-gaming font-bold text-slate-950 text-2xl">
+        G
+      </div>
+      <div>
+        <h1 class="font-gaming text-2xl font-bold text-white">GAMI-LLY ADMIN</h1>
+        <p class="text-xs text-slate-400 mt-1">Enter Admin PIN to manage live orders</p>
+      </div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN"
+             onkeydown="if(event.key==='Enter') unlockAdmin()"
+             class="w-full text-center tracking-[0.35em] text-lg font-bold px-4 py-3 rounded-xl bg-slate-900 border border-white/10 text-white focus:outline-none focus:border-amber-400" />
+      <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl font-gaming font-bold text-base uppercase tracking-wider bg-amber-400 text-slate-950">
+        Unlock Dashboard
+      </button>
+      <p id="pinError" class="text-xs text-rose-400 hidden">Wrong PIN. Try again.</p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminApp" class="hidden">
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#07090f]/90 border-b border-white/10 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-gaming font-bold text-slate-950 text-xl">
+          G
+        </div>
+        <div>
+          <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-amber-400">PANEL</span></h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Gami-lly Order Manager</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="connBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">Connecting...</span>
+        <button onclick="lockAdmin()" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-slate-300">Lock</button>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+      <!-- Stats Row -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Pending</div>
+          <div id="statPending" class="font-gaming text-2xl font-bold text-amber-400 mt-0.5">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Completed</div>
+          <div id="statCompleted" class="font-gaming text-2xl font-bold text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Sales (PKR)</div>
+          <div id="statRevenue" class="font-gaming text-2xl font-bold text-cyan-400 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="space-y-2.5">
+        <input id="searchInput" type="text" oninput="renderOrders()" placeholder="Search by Player ID, TID, or Pack..."
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-amber-400" />
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setStatusFilter('Pending')" id="st-Pending" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Pending</button>
+          <button onclick="setStatusFilter('Completed')" id="st-Completed" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Completed</button>
+          <button onclick="setStatusFilter('Rejected')" id="st-Rejected" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">Rejected</button>
+          <button onclick="setStatusFilter('All')" id="st-All" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300">All Orders</button>
+        </div>
+      </div>
+
+      <!-- Orders Feed -->
+      <div id="adminOrdersList" class="space-y-3">
+        <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Loading live orders...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 inset-x-4 max-w-sm mx-auto z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-xs text-white text-center shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const ADMIN_PIN = "28122008";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbmPhQHRqDBQN12s4u3fG4h1VU8B1KXjI",
+      authDomain: "gami-lly-pro.firebaseapp.com",
+      projectId: "gami-lly-pro",
+      storageBucket: "gami-lly-pro.firebasestorage.app",
+      messagingSenderId: "1008537906028",
+      appId: "1:1008537906028:web:71997d0e7add2adef46149"
+    };
+
+    let allOrders = [];
+    let statusFilter = "Pending";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    window.copyText = function(text, label) {
+      navigator.clipboard?.writeText(text);
+      showToast(`Copied ${label}: ${text}`);
+    };
+
+    window.unlockAdmin = function() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem("gamilly_admin_ok", "1");
+        document.getElementById("pinScreen").classList.add("hidden");
+        document.getElementById("adminApp").classList.remove("hidden");
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    };
+
+    window.lockAdmin = function() {
+      sessionStorage.removeItem("gamilly_admin_ok");
+      location.reload();
+    };
+
+    if (sessionStorage.getItem("gamilly_admin_ok") === "1") {
+      document.getElementById("pinScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+    }
+
+    window.setStatusFilter = function(st) {
+      statusFilter = st;
+      ["Pending", "Completed", "Rejected", "All"].forEach(s => {
+        const btn = document.getElementById(`st-${s}`);
+        btn.className = s === st
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-white/10 text-slate-300";
+      });
+      renderOrders();
+    };
+
+    window.updateOrderStatus = async function(orderId, newStatus) {
+      try {
+        await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+        showToast(`Order marked ${newStatus}`);
+      } catch (err) {
+        console.error(err);
+        showToast("Update failed. Check Firestore rules.");
+      }
+    };
+
+    window.removeOrder = async function(orderId) {
+      if (!confirm("Delete this order permanently?")) return;
+      try {
+        await deleteDoc(doc(db, "orders", orderId));
+        showToast("Order deleted");
+      } catch (err) {
+        console.error(err);
+        showToast("Delete failed");
+      }
+    };
+
+    window.renderOrders = function() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const pendingCount = allOrders.filter(o => (o.status || "Pending") === "Pending").length;
+      const completedOrders = allOrders.filter(o => o.status === "Completed");
+      const totalRevenue = completedOrders.reduce((sum, o) => sum + Number(o.amountPkr || 0), 0);
+
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statCompleted").textContent = completedOrders.length;
+      document.getElementById("statRevenue").textContent = totalRevenue.toLocaleString();
+
+      const filtered = allOrders.filter(o => {
+        const st = o.status || "Pending";
+        const matchStatus = statusFilter === "All" || st === statusFilter;
+        const matchQuery = !q ||
+          String(o.playerId || "").toLowerCase().includes(q) ||
+          String(o.tid || "").toLowerCase().includes(q) ||
+          String(o.packageName || "").toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      const list = document.getElementById("adminOrdersList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No ${statusFilter === "All" ? "" : statusFilter.toLowerCase()} orders found.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(o => {
+        const st = o.status || "Pending";
+        const badge = st === "Completed"
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+          : st === "Rejected"
+          ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+          : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+        const timeStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : "Just now";
+
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-400/15 text-cyan-300">${o.game || "Top-Up"}</span>
+                  <span class="text-[11px] text-slate-400">${timeStr}</span>
+                </div>
+                <div class="font-gaming text-xl font-bold text-white mt-1">
+                  ${o.packageName} <span class="text-sm font-sans font-semibold text-amber-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badge}">${st}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex items-center justify-between gap-1">
+                <div class="truncate">
+                  <div class="text-[10px] text-slate-400">Player ID</div>
+                  <div class="font-bold text-cyan-300 truncate">${o.playerId}</div>
+                </div>
+                <button onclick="copyText('${o.playerId}', 'Player ID')" class="px-2 py-1 rounded bg-white/10 text-[10px] font-semibold">Copy</button>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/5 flex items-center justify-between gap-1">
+                <div class="truncate">
+                  <div class="text-[10px] text-slate-400">${o.paymentMethod || "Payment"} TID</div>
+                  <div class="font-bold text-white truncate">${o.tid}</div>
+                </div>
+                <button onclick="copyText('${o.tid}', 'TID')" class="px-2 py-1 rounded bg-white/10 text-[10px] font-semibold">Copy</button>
+              </div>
+            </div>
+
+            ${o.proofUrl ? `<a href="${o.proofUrl}" target="_blank" class="inline-block text-xs text-amber-300 underline">View Payment Screenshot ↗</a>` : ""}
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="updateOrderStatus('${o.id}', 'Completed')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
+                ✓ Approve
+              </button>
+              <button onclick="updateOrderStatus('${o.id}', 'Rejected')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300">
+                ✕ Reject
+              </button>
+              <button onclick="removeOrder('${o.id}')" class="px-3 py-2 rounded-xl text-xs bg-white/5 text-slate-400">
+                🗑
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) return;
+      document.getElementById("connBadge").textContent = "Live";
+      document.getElementById("connBadge").className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300";
+
+      const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snap) => {
+        allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOrders();
+      }, (err) => {
+        console.error(err);
+        document.getElementById("adminOrdersList").innerHTML = `<div class="glass-card rounded-2xl p-4 text-xs text-rose-300">Firestore permission error. Check Firestore Rules.</div>`;
+      });
+    });
+
+    signInAnonymously(auth).catch((err) => {
+      document.getElementById("connBadge").textContent = err.code || "Auth Error";
+    });
+  </script>
+</body>
+</html>
