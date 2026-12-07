@@ -385,7 +385,9 @@
 
     function getPricingSummary() {
       const originalPkr = Number(selectedPack?.price || 0);
-      const rawDiscount = appliedCoupon ? Number(appliedCoupon.discountPkr || 0) : 0;
+      const isValidForSelectedPack = appliedCoupon &&
+        (!appliedCoupon.packageId || appliedCoupon.packageId === "ALL" || appliedCoupon.packageId === selectedPack?.id);
+      const rawDiscount = isValidForSelectedPack ? Number(appliedCoupon.discountPkr || 0) : 0;
       const discountPkr = Math.min(originalPkr, Math.max(0, rawDiscount));
       const finalPkr = Math.max(0, originalPkr - discountPkr);
       return { originalPkr, discountPkr, finalPkr };
@@ -415,15 +417,15 @@
       }
     };
 
-    window.applyCouponCode = function() {
+    window.applyCouponCode = function(silent = false) {
       const code = document.getElementById("couponInput").value.trim().toUpperCase();
       const statusEl = document.getElementById("couponStatusText");
       if (!code) {
         appliedCoupon = null;
-        statusEl.textContent = "Enter a coupon code first.";
+        statusEl.textContent = silent ? "" : "Enter a coupon code first.";
         statusEl.className = "text-[11px] mt-1.5 text-slate-400";
         updateCheckoutPricingUI();
-        return;
+        return false;
       }
 
       const found = coupons.find(c => c.active !== false && String(c.code || "").trim().toUpperCase() === code);
@@ -432,14 +434,32 @@
         statusEl.textContent = "Invalid or inactive coupon code.";
         statusEl.className = "text-[11px] mt-1.5 text-rose-400";
         updateCheckoutPricingUI();
-        return;
+        if (!silent) showToast("Invalid coupon code");
+        return false;
       }
 
-      appliedCoupon = { code: found.code.toUpperCase(), discountPkr: Number(found.discountPkr) };
+      const targetPkgId = found.packageId || "ALL";
+      if (targetPkgId !== "ALL" && targetPkgId !== selectedPack.id) {
+        appliedCoupon = null;
+        const targetPkg = packages.find(p => p.id === targetPkgId);
+        const allowedName = targetPkg ? `${targetPkg.game} — ${targetPkg.name}` : (found.packageLabel || "a different package");
+        statusEl.textContent = `Not valid for ${selectedPack.name}. Only valid for: ${allowedName}.`;
+        statusEl.className = "text-[11px] mt-1.5 text-rose-400 font-medium";
+        updateCheckoutPricingUI();
+        if (!silent) showToast(`Only valid for ${allowedName}`);
+        return false;
+      }
+
+      appliedCoupon = {
+        code: found.code.toUpperCase(),
+        discountPkr: Number(found.discountPkr),
+        packageId: targetPkgId
+      };
       statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} discount`;
       statusEl.className = "text-[11px] mt-1.5 text-emerald-300 font-semibold";
       updateCheckoutPricingUI();
-      showToast(`Coupon ${appliedCoupon.code} applied!`);
+      if (!silent) showToast(`Coupon ${appliedCoupon.code} applied!`);
+      return true;
     };
 
     window.switchTab = function(tabName) {
@@ -650,7 +670,8 @@
       if (!tid) return showToast("Please enter Transaction ID (TID)");
 
       if (typedCoupon && (!appliedCoupon || appliedCoupon.code !== typedCoupon)) {
-        window.applyCouponCode();
+        const ok = window.applyCouponCode(false);
+        if (!ok) return;
       }
 
       const { originalPkr, discountPkr, finalPkr } = getPricingSummary();
@@ -674,7 +695,7 @@
           amountPkr: finalPkr,
           paymentMethod: selectedPayment.id,
           tid,
-          couponCode: appliedCoupon ? appliedCoupon.code : typedCoupon,
+          couponCode: appliedCoupon ? appliedCoupon.code : "",
           proofUrl,
           status: "Pending",
           createdAt: serverTimestamp()
