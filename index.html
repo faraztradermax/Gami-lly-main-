@@ -221,7 +221,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional)</label>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional • 1 Use Per Account)</label>
         <div class="flex gap-2">
           <input id="couponInput" type="text" placeholder="Enter coupon code"
                  oninput="this.value = this.value.toUpperCase(); resetAppliedCouponOnEdit()"
@@ -311,6 +311,7 @@
       addDoc,
       query,
       where,
+      getDocs,
       onSnapshot,
       doc,
       serverTimestamp
@@ -355,6 +356,7 @@
     let packages = [...DEFAULT_PACKAGES];
     let coupons = [];
     let paymentMethods = [...DEFAULT_PAYMENTS];
+    let usedCouponCodes = new Set();
     let currentFilter = "All";
     let authMode = "signup";
     let pendingPackId = null;
@@ -381,6 +383,29 @@
       }).catch((err) => {
         console.warn("Relay alert skipped:", err);
       });
+    }
+
+    async function hasUserAlreadyUsedCoupon(code) {
+      const upper = String(code || "").trim().toUpperCase();
+      if (!upper || !currentUser?.uid) return false;
+      if (usedCouponCodes.has(upper)) return true;
+
+      try {
+        const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        const alreadyUsed = snap.docs.some(d => {
+          const data = d.data();
+          const usedCode = String(data.couponCode || "").trim().toUpperCase();
+          return usedCode === upper && data.status !== "Rejected";
+        });
+        if (alreadyUsed) {
+          usedCouponCodes.add(upper);
+        }
+        return alreadyUsed;
+      } catch (err) {
+        console.warn("Coupon usage check failed:", err);
+        return false;
+      }
     }
 
     function getPricingSummary() {
@@ -417,7 +442,7 @@
       }
     };
 
-    window.applyCouponCode = function(silent = false) {
+    window.applyCouponCode = async function(silent = false) {
       const code = document.getElementById("couponInput").value.trim().toUpperCase();
       const statusEl = document.getElementById("couponStatusText");
       if (!code) {
@@ -425,6 +450,15 @@
         statusEl.textContent = silent ? "" : "Enter a coupon code first.";
         statusEl.className = "text-[11px] mt-1.5 text-slate-400";
         updateCheckoutPricingUI();
+        return false;
+      }
+
+      if (!currentUser) {
+        appliedCoupon = null;
+        statusEl.textContent = "Sign in first to verify coupon eligibility.";
+        statusEl.className = "text-[11px] mt-1.5 text-amber-300";
+        updateCheckoutPricingUI();
+        if (!silent) showToast("Sign in first to use a coupon");
         return false;
       }
 
@@ -450,12 +484,22 @@
         return false;
       }
 
+      const alreadyUsed = await hasUserAlreadyUsedCoupon(code);
+      if (alreadyUsed) {
+        appliedCoupon = null;
+        statusEl.textContent = `You have already used ${code} on this account (1 use per account).`;
+        statusEl.className = "text-[11px] mt-1.5 text-rose-400 font-medium";
+        updateCheckoutPricingUI();
+        if (!silent) showToast("Coupon already used on this account");
+        return false;
+      }
+
       appliedCoupon = {
         code: found.code.toUpperCase(),
         discountPkr: Number(found.discountPkr),
         packageId: targetPkgId
       };
-      statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} discount`;
+      statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} discount (1 use per account)`;
       statusEl.className = "text-[11px] mt-1.5 text-emerald-300 font-semibold";
       updateCheckoutPricingUI();
       if (!silent) showToast(`Coupon ${appliedCoupon.code} applied!`);
@@ -669,8 +713,8 @@
       if (!uid) return showToast("Please enter your Player ID");
       if (!tid) return showToast("Please enter Transaction ID (TID)");
 
-      if (typedCoupon && (!appliedCoupon || appliedCoupon.code !== typedCoupon)) {
-        const ok = window.applyCouponCode(false);
+      if (typedCoupon) {
+        const ok = await window.applyCouponCode(false);
         if (!ok) return;
       }
 
@@ -702,6 +746,9 @@
         };
 
         await addDoc(collection(db, "orders"), orderPayload);
+        if (appliedCoupon?.code) {
+          usedCouponCodes.add(appliedCoupon.code);
+        }
         sendTelegramOrderAlert(orderPayload);
 
         appliedCoupon = null;
@@ -763,6 +810,8 @@
       const q = query(collection(db, "orders"), where("userId", "==", uid));
       unsubscribeOrders = onSnapshot(q, (snap) => {
         const list = document.getElementById("ordersList");
+        usedCouponCodes = new Set();
+
         if (snap.empty) {
           list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No orders in your account yet. Pick a pack from Store!</div>`;
           return;
@@ -770,8 +819,16 @@
 
         const docs = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
-          .filter(o => o.userId === uid)
-          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          .filter(o => o.userId === uid);
+
+        docs.forEach(o => {
+          const usedCode = String(o.couponCode || "").trim().toUpperCase();
+          if (usedCode && o.status !== "Rejected") {
+            usedCouponCodes.add(usedCode);
+          }
+        });
+
+        docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
         list.innerHTML = docs.map(o => {
           const statusStyle = o.status === "Completed"
@@ -804,6 +861,7 @@
       const authBtn = document.getElementById("authActionBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       const ordersList = document.getElementById("ordersList");
+      usedCouponCodes = new Set();
 
       if (user) {
         subText.textContent = user.email || "Account Active";
