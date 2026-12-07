@@ -55,7 +55,7 @@
              class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shadow-md shadow-cyan-500/15 shrink-0" />
         <div class="min-w-0">
           <h1 class="font-gaming font-bold text-lg tracking-wider leading-none text-white">ADMIN <span class="text-cyan-400">PRO</span></h1>
-          <p class="text-[11px] text-slate-400 mt-0.5 truncate">Orders • Stock • Prices</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">Orders • Stock • Coupons</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -81,15 +81,18 @@
     </div>
 
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-4 gap-1.5">
         <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950">
           Orders
         </button>
         <button onclick="switchAdminTab('packages')" id="atab-packages" class="py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">
-          Packages &amp; Rates
+          Packages
+        </button>
+        <button onclick="switchAdminTab('coupons')" id="atab-coupons" class="py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">
+          Coupons
         </button>
         <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300">
-          Store &amp; Wallets
+          Wallets
         </button>
       </div>
 
@@ -164,6 +167,37 @@
         </div>
 
         <div id="adminPackagesList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- COUPON CODES MANAGER SECTION -->
+      <section id="asec-coupons" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-gaming text-lg font-bold text-white">COUPON CODE MANAGER</h2>
+              <p class="text-[11px] text-slate-400">Create promo codes with fixed PKR discount, then tap Save Live</p>
+            </div>
+            <button onclick="saveStoreConfig('Coupons saved live!')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
+              Save Live
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-2.5">
+            <div class="text-[11px] font-semibold text-amber-300">Create New Promo Code</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newCouponCode" type="text" placeholder="Code (e.g. FARAZ50)"
+                     oninput="this.value = this.value.toUpperCase()"
+                     class="px-3 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs font-bold uppercase tracking-wider text-cyan-200" />
+              <input id="newCouponDiscount" type="number" min="1" placeholder="Discount PKR (e.g. 50)"
+                     class="px-3 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs font-bold text-amber-300" />
+            </div>
+            <button onclick="addNewCoupon()" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-400/15 border border-amber-400/35 text-amber-300">
+              + Add Coupon Code
+            </button>
+          </div>
+        </div>
+
+        <div id="adminCouponsList" class="space-y-2.5"></div>
       </section>
 
       <!-- STORE & WALLETS SECTION -->
@@ -251,6 +285,7 @@
 
     let allOrders = [];
     let adminPackages = [...DEFAULT_PACKAGES];
+    let adminCoupons = [];
     let statusFilter = "Pending";
     let alertsEnabled = localStorage.getItem("gamilly_admin_alerts") !== "off";
     let seenOrderIds = new Set();
@@ -377,7 +412,7 @@
     }
 
     window.switchAdminTab = function(tab) {
-      ["orders", "packages", "settings"].forEach(t => {
+      ["orders", "packages", "coupons", "settings"].forEach(t => {
         document.getElementById(`asec-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`atab-${t}`);
         btn.className = t === tab
@@ -462,6 +497,7 @@
         const timeStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : "Just now";
         const isDupTid = tidCounts[String(o.tid || "").trim().toLowerCase()] > 1;
         const couponClean = String(o.couponCode || "").trim();
+        const discountAmt = Number(o.discountPkr || 0);
 
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3">
@@ -475,6 +511,7 @@
                 <div class="font-gaming text-xl font-bold text-white mt-1">
                   ${o.packageName} <span class="text-sm font-sans font-semibold text-amber-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span>
                 </div>
+                ${discountAmt > 0 ? `<div class="text-[11px] text-emerald-300 mt-0.5">Original: PKR ${Number(o.originalAmountPkr || (Number(o.amountPkr || 0) + discountAmt)).toLocaleString()} • Discount: -PKR ${discountAmt.toLocaleString()}</div>` : ""}
                 ${o.userEmail ? `<div class="text-[11px] text-slate-400 mt-0.5">Account: <span class="text-slate-200">${o.userEmail}</span></div>` : ""}
               </div>
               <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badge}">${st}</span>
@@ -500,7 +537,7 @@
             ${couponClean ? `
               <div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-between gap-2 text-xs">
                 <div class="truncate">
-                  <div class="text-[10px] uppercase tracking-wider font-semibold text-amber-200">🎟 Coupon Code Used</div>
+                  <div class="text-[10px] uppercase tracking-wider font-semibold text-amber-200">🎟 Coupon Code Used${discountAmt > 0 ? ` (-PKR ${discountAmt.toLocaleString()})` : ""}</div>
                   <div class="font-bold text-amber-300 tracking-wider mt-0.5 truncate">${couponClean}</div>
                 </div>
                 <button onclick="copyText('${couponClean}', 'Coupon')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-bold shrink-0">Copy</button>
@@ -601,6 +638,73 @@
       showToast("Reset — tap Save Live to publish");
     };
 
+    function renderAdminCoupons() {
+      const list = document.getElementById("adminCouponsList");
+      if (!adminCoupons.length) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">No coupon codes created yet. Add one above and tap Save Live.</div>`;
+        return;
+      }
+
+      list.innerHTML = adminCoupons.map((c, idx) => {
+        const isActive = c.active !== false;
+        return `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 tracking-wider">${c.code}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleCouponActive(${idx})"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${isActive ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-rose-500/20 text-rose-300 border-rose-500/30"}">
+                  ${isActive ? "● Active" : "✕ Disabled"}
+                </button>
+                <button onclick="deleteCoupon(${idx})" class="px-2 py-1 rounded-lg text-[11px] bg-white/5 text-slate-400">🗑</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" value="${c.code}" onchange="editCouponField(${idx}, 'code', this.value.trim().toUpperCase())"
+                     placeholder="Coupon Code" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs font-bold uppercase text-cyan-200" />
+              <input type="number" min="1" value="${c.discountPkr}" onchange="editCouponField(${idx}, 'discountPkr', Math.max(1, Number(this.value || 0)))"
+                     placeholder="Discount PKR" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs font-bold text-amber-300" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addNewCoupon = function() {
+      const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
+      const discountPkr = Math.max(1, Number(document.getElementById("newCouponDiscount").value || 0));
+      if (!code || discountPkr <= 0) return showToast("Enter valid coupon code & PKR discount");
+
+      const existingIdx = adminCoupons.findIndex(x => String(x.code || "").toUpperCase() === code);
+      if (existingIdx >= 0) {
+        adminCoupons[existingIdx].discountPkr = discountPkr;
+        adminCoupons[existingIdx].active = true;
+      } else {
+        adminCoupons.push({ code, discountPkr, active: true });
+      }
+
+      document.getElementById("newCouponCode").value = "";
+      document.getElementById("newCouponDiscount").value = "";
+      renderAdminCoupons();
+      showToast("Coupon added — tap Save Live to publish");
+    };
+
+    window.toggleCouponActive = function(idx) {
+      adminCoupons[idx].active = adminCoupons[idx].active === false ? true : false;
+      renderAdminCoupons();
+    };
+
+    window.editCouponField = function(idx, field, value) {
+      adminCoupons[idx][field] = value;
+    };
+
+    window.deleteCoupon = function(idx) {
+      if (!confirm("Delete this coupon code?")) return;
+      adminCoupons.splice(idx, 1);
+      renderAdminCoupons();
+    };
+
     window.saveStoreConfig = async function(doneMsg = "Saved!") {
       try {
         const payments = [
@@ -620,6 +724,7 @@
 
         await setDoc(doc(db, "settings", "storeConfig"), {
           packages: adminPackages,
+          coupons: adminCoupons,
           payments,
           maintenance: document.getElementById("maintToggle").checked,
           notice: document.getElementById("noticeInput").value.trim(),
@@ -639,6 +744,7 @@
     document.getElementById("spNumber").value = "03023404293";
     refreshAlertButtonUI();
     renderAdminPackages();
+    renderAdminCoupons();
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -655,6 +761,10 @@
         if (Array.isArray(d.packages) && d.packages.length) {
           adminPackages = d.packages;
           renderAdminPackages();
+        }
+        if (Array.isArray(d.coupons)) {
+          adminCoupons = d.coupons;
+          renderAdminCoupons();
         }
         document.getElementById("maintToggle").checked = Boolean(d.maintenance);
         document.getElementById("noticeInput").value = d.notice || "";
