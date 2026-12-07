@@ -241,6 +241,13 @@
       </div>
 
       <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional)</label>
+        <input id="couponInput" type="text" placeholder="Enter coupon code if you have one"
+               oninput="this.value = this.value.toUpperCase()"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/25 text-cyan-200 uppercase text-sm tracking-wider focus:outline-none focus:border-cyan-400" />
+      </div>
+
+      <div>
         <label class="block text-xs font-medium text-slate-300 mb-1.5">Payment Screenshot (Optional)</label>
         <input id="proofInput" type="file" accept="image/*"
                class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-white" />
@@ -530,6 +537,7 @@
       document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
       const savedUid = localStorage.getItem(`gamilly_uid_${currentUser.uid}`);
       if (savedUid) document.getElementById("playerIdInput").value = savedUid;
+      document.getElementById("couponInput").value = "";
       renderPaymentMethods();
       document.getElementById("orderModal").classList.remove("hidden");
     };
@@ -557,6 +565,7 @@
 
       const uid = document.getElementById("playerIdInput").value.trim();
       const tid = document.getElementById("tidInput").value.trim();
+      const couponCode = document.getElementById("couponInput").value.trim().toUpperCase();
       const file = document.getElementById("proofInput").files[0];
 
       if (!uid) return showToast("Please enter your Player ID");
@@ -579,6 +588,7 @@
           amountPkr: Number(selectedPack.price || 0),
           paymentMethod: selectedPayment.id,
           tid,
+          couponCode,
           proofUrl,
           status: "Pending",
           createdAt: serverTimestamp()
@@ -588,6 +598,7 @@
         sendTelegramOrderAlert(orderPayload);
 
         document.getElementById("tidInput").value = "";
+        document.getElementById("couponInput").value = "";
         document.getElementById("proofInput").value = "";
         closeOrderModal();
         switchTab("orders");
@@ -663,6 +674,7 @@
                 <div class="font-gaming text-lg font-bold text-white">${o.packageName} <span class="text-xs font-sans font-normal text-slate-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span></div>
                 <div class="text-xs text-slate-300 mt-0.5">Player ID: <span class="font-semibold text-cyan-300">${o.playerId}</span></div>
                 <div class="text-[11px] text-slate-400 mt-0.5">${o.paymentMethod} • TID: ${o.tid}</div>
+                ${o.couponCode ? `<div class="text-[11px] font-semibold text-amber-300 mt-0.5">🎟 Coupon: ${o.couponCode}</div>` : ""}
               </div>
               <span class="text-xs font-bold px-3 py-1 rounded-full border ${statusStyle}">${o.status || "Pending"}</span>
             </div>
