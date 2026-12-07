@@ -221,6 +221,28 @@
       </div>
 
       <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional)</label>
+        <div class="flex gap-2">
+          <input id="couponInput" type="text" placeholder="Enter coupon code"
+                 oninput="this.value = this.value.toUpperCase(); resetAppliedCouponOnEdit()"
+                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/25 text-cyan-200 uppercase text-sm tracking-wider focus:outline-none focus:border-cyan-400" />
+          <button type="button" onclick="applyCouponCode()"
+                  class="px-4 py-2.5 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950 shrink-0">
+            Apply
+          </button>
+        </div>
+        <p id="couponStatusText" class="text-[11px] mt-1.5 text-slate-400"></p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-950/90 border border-white/10 flex items-center justify-between text-xs">
+        <span class="text-slate-300">Payable Amount:</span>
+        <div class="text-right">
+          <span id="payableAmountText" class="font-gaming text-lg font-bold text-amber-400">PKR 350</span>
+          <span id="discountBadgeText" class="hidden ml-1.5 text-[11px] font-semibold text-emerald-300"></span>
+        </div>
+      </div>
+
+      <div>
         <label class="block text-xs font-medium text-slate-300 mb-1.5">Payment Method</label>
         <div id="paymentMethods" class="grid grid-cols-2 gap-2"></div>
         <div id="paymentAccountBox" class="mt-2.5 p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-between">
@@ -238,13 +260,6 @@
         <label class="block text-xs font-medium text-slate-300 mb-1.5">Transaction ID / TID</label>
         <input id="tidInput" type="text" placeholder="Enter payment TID / Reference number"
                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-400" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional)</label>
-        <input id="couponInput" type="text" placeholder="Enter coupon code if you have one"
-               oninput="this.value = this.value.toUpperCase()"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/25 text-cyan-200 uppercase text-sm tracking-wider focus:outline-none focus:border-cyan-400" />
       </div>
 
       <div>
@@ -338,12 +353,14 @@
 
     let app, auth, db, currentUser = null, unsubscribeOrders = null;
     let packages = [...DEFAULT_PACKAGES];
+    let coupons = [];
     let paymentMethods = [...DEFAULT_PAYMENTS];
     let currentFilter = "All";
     let authMode = "signup";
     let pendingPackId = null;
     let selectedPack = packages[0];
     let selectedPayment = paymentMethods[0];
+    let appliedCoupon = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -365,6 +382,65 @@
         console.warn("Relay alert skipped:", err);
       });
     }
+
+    function getPricingSummary() {
+      const originalPkr = Number(selectedPack?.price || 0);
+      const rawDiscount = appliedCoupon ? Number(appliedCoupon.discountPkr || 0) : 0;
+      const discountPkr = Math.min(originalPkr, Math.max(0, rawDiscount));
+      const finalPkr = Math.max(0, originalPkr - discountPkr);
+      return { originalPkr, discountPkr, finalPkr };
+    }
+
+    function updateCheckoutPricingUI() {
+      const { originalPkr, discountPkr, finalPkr } = getPricingSummary();
+      document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${finalPkr.toLocaleString()}`;
+      document.getElementById("payableAmountText").textContent = `PKR ${finalPkr.toLocaleString()}`;
+
+      const discEl = document.getElementById("discountBadgeText");
+      if (appliedCoupon && discountPkr > 0) {
+        discEl.textContent = `(-PKR ${discountPkr.toLocaleString()} off PKR ${originalPkr.toLocaleString()})`;
+        discEl.classList.remove("hidden");
+      } else {
+        discEl.classList.add("hidden");
+      }
+    }
+
+    window.resetAppliedCouponOnEdit = function() {
+      if (!appliedCoupon) return;
+      const typed = document.getElementById("couponInput").value.trim().toUpperCase();
+      if (typed !== appliedCoupon.code) {
+        appliedCoupon = null;
+        document.getElementById("couponStatusText").textContent = "";
+        updateCheckoutPricingUI();
+      }
+    };
+
+    window.applyCouponCode = function() {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      const statusEl = document.getElementById("couponStatusText");
+      if (!code) {
+        appliedCoupon = null;
+        statusEl.textContent = "Enter a coupon code first.";
+        statusEl.className = "text-[11px] mt-1.5 text-slate-400";
+        updateCheckoutPricingUI();
+        return;
+      }
+
+      const found = coupons.find(c => c.active !== false && String(c.code || "").trim().toUpperCase() === code);
+      if (!found || Number(found.discountPkr || 0) <= 0) {
+        appliedCoupon = null;
+        statusEl.textContent = "Invalid or inactive coupon code.";
+        statusEl.className = "text-[11px] mt-1.5 text-rose-400";
+        updateCheckoutPricingUI();
+        return;
+      }
+
+      appliedCoupon = { code: found.code.toUpperCase(), discountPkr: Number(found.discountPkr) };
+      statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} discount`;
+      statusEl.className = "text-[11px] mt-1.5 text-emerald-300 font-semibold";
+      updateCheckoutPricingUI();
+      showToast(`Coupon ${appliedCoupon.code} applied!`);
+    };
 
     window.switchTab = function(tabName) {
       ["store", "orders", "support"].forEach(t => {
@@ -532,12 +608,14 @@
         return showToast("This package is currently Sold Out");
       }
       selectedPack = found;
+      appliedCoupon = null;
       document.getElementById("modalGameBadge").textContent = `${selectedPack.game} • Checkout`;
-      document.getElementById("modalPackTitle").textContent = `${selectedPack.name} — PKR ${Number(selectedPack.price || 0).toLocaleString()}`;
       document.getElementById("playerIdLabel").textContent = selectedPack.game === "Free Fire" ? "Free Fire Player ID (UID)" : "PUBG Player ID (UID)";
       const savedUid = localStorage.getItem(`gamilly_uid_${currentUser.uid}`);
       if (savedUid) document.getElementById("playerIdInput").value = savedUid;
       document.getElementById("couponInput").value = "";
+      document.getElementById("couponStatusText").textContent = "";
+      updateCheckoutPricingUI();
       renderPaymentMethods();
       document.getElementById("orderModal").classList.remove("hidden");
     };
@@ -565,11 +643,17 @@
 
       const uid = document.getElementById("playerIdInput").value.trim();
       const tid = document.getElementById("tidInput").value.trim();
-      const couponCode = document.getElementById("couponInput").value.trim().toUpperCase();
+      const typedCoupon = document.getElementById("couponInput").value.trim().toUpperCase();
       const file = document.getElementById("proofInput").files[0];
 
       if (!uid) return showToast("Please enter your Player ID");
       if (!tid) return showToast("Please enter Transaction ID (TID)");
+
+      if (typedCoupon && (!appliedCoupon || appliedCoupon.code !== typedCoupon)) {
+        window.applyCouponCode();
+      }
+
+      const { originalPkr, discountPkr, finalPkr } = getPricingSummary();
 
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
@@ -585,10 +669,12 @@
           game: selectedPack.game,
           playerId: uid,
           packageName: selectedPack.name,
-          amountPkr: Number(selectedPack.price || 0),
+          originalAmountPkr: originalPkr,
+          discountPkr,
+          amountPkr: finalPkr,
           paymentMethod: selectedPayment.id,
           tid,
-          couponCode,
+          couponCode: appliedCoupon ? appliedCoupon.code : typedCoupon,
           proofUrl,
           status: "Pending",
           createdAt: serverTimestamp()
@@ -597,8 +683,10 @@
         await addDoc(collection(db, "orders"), orderPayload);
         sendTelegramOrderAlert(orderPayload);
 
+        appliedCoupon = null;
         document.getElementById("tidInput").value = "";
         document.getElementById("couponInput").value = "";
+        document.getElementById("couponStatusText").textContent = "";
         document.getElementById("proofInput").value = "";
         closeOrderModal();
         switchTab("orders");
@@ -620,6 +708,9 @@
         if (Array.isArray(data.packages) && data.packages.length) {
           packages = data.packages;
           renderPackages();
+        }
+        if (Array.isArray(data.coupons)) {
+          coupons = data.coupons;
         }
         if (Array.isArray(data.payments) && data.payments.length) {
           paymentMethods = data.payments;
@@ -667,6 +758,7 @@
             : o.status === "Rejected"
             ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
             : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+          const disc = Number(o.discountPkr || 0);
           return `
             <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
               <div>
@@ -674,7 +766,7 @@
                 <div class="font-gaming text-lg font-bold text-white">${o.packageName} <span class="text-xs font-sans font-normal text-slate-400">• PKR ${Number(o.amountPkr || 0).toLocaleString()}</span></div>
                 <div class="text-xs text-slate-300 mt-0.5">Player ID: <span class="font-semibold text-cyan-300">${o.playerId}</span></div>
                 <div class="text-[11px] text-slate-400 mt-0.5">${o.paymentMethod} • TID: ${o.tid}</div>
-                ${o.couponCode ? `<div class="text-[11px] font-semibold text-amber-300 mt-0.5">🎟 Coupon: ${o.couponCode}</div>` : ""}
+                ${o.couponCode ? `<div class="text-[11px] font-semibold text-amber-300 mt-0.5">🎟 Coupon: ${o.couponCode}${disc > 0 ? ` (-PKR ${disc.toLocaleString()})` : ""}</div>` : ""}
               </div>
               <span class="text-xs font-bold px-3 py-1 rounded-full border ${statusStyle}">${o.status || "Pending"}</span>
             </div>
