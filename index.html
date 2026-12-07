@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#060911" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-obsidian: #060911;
@@ -34,43 +34,10 @@
       border: 1px solid rgba(148, 163, 184, 0.14);
       box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.85);
     }
-    .pack-row-card {
-      background: linear-gradient(180deg, #111827 0%, #0b101b 100%);
-      border: 1.5px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px -12px rgba(0, 0, 0, 0.9);
-      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .pack-row-card:hover {
-      border-color: rgba(245, 185, 66, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -10px rgba(245, 185, 66, 0.22);
-    }
-    .pack-row-card.ff-card:hover {
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -10px rgba(56, 189, 248, 0.24);
-    }
-    .uc-emblem {
-      background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 48%, #475569 100%);
-      color: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.5);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.75);
-      transform: skewX(-8deg);
-    }
-    .banner-pubg {
-      background:
-        linear-gradient(90deg, rgba(10, 14, 23, 0.92) 0%, rgba(10, 14, 23, 0.62) 52%, rgba(10, 14, 23, 0.25) 100%),
-        url('./pubg-banner.jpg') center right / cover no-repeat,
-        radial-gradient(circle at 82% 35%, rgba(245, 158, 11, 0.32), transparent 48%),
-        linear-gradient(135deg, #111827 0%, #1f2937 55%, #292524 100%);
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-    }
-    .banner-ff {
-      background:
-        linear-gradient(90deg, rgba(8, 16, 30, 0.92) 0%, rgba(8, 16, 30, 0.62) 55%, rgba(8, 16, 30, 0.25) 100%),
-        url('./ff-banner.jpg') center right / cover no-repeat,
-        radial-gradient(circle at 80% 40%, rgba(14, 165, 233, 0.36), transparent 48%),
-        linear-gradient(135deg, #091326 0%, #0f2547 58%, #102a43 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.28);
+    .hero-frame {
+      background: linear-gradient(145deg, rgba(18, 25, 42, 0.96), rgba(8, 13, 24, 0.98));
+      border: 1px solid rgba(245, 185, 66, 0.24);
+      box-shadow: 0 16px 40px -18px rgba(34, 211, 238, 0.22);
     }
     .dual-glow {
       box-shadow: 0 0 24px rgba(245, 185, 66, 0.2), 0 0 28px rgba(34, 211, 238, 0.14);
@@ -110,10 +77,10 @@
   </header>
 
   <!-- Main Content -->
-  <main id="appMain" class="max-w-xl mx-auto px-3.5 pt-4">
+  <main id="appMain" class="max-w-xl mx-auto px-4 pt-4">
 
     <!-- STORE TAB -->
-    <section id="tab-store" class="tab-panel space-y-4">
+    <section id="tab-store" class="tab-panel space-y-5">
       <div id="noticeBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs bg-cyan-500/10 border border-cyan-400/30 text-cyan-200"></div>
 
       <div id="maintenanceBox" class="hidden glass-card rounded-2xl p-5 border-rose-500/30 text-center space-y-1.5">
@@ -121,23 +88,39 @@
         <p class="text-xs text-slate-300">Rates or stock are being updated. Please check back in a few minutes.</p>
       </div>
 
-      <div id="storeContent" class="space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <button onclick="setGameFilter('All')" id="filter-All" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950 transition">
-              All Packs
-            </button>
-            <button onclick="setGameFilter('PUBG UC')" id="filter-PUBG UC" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300 hover:border-amber-400/50 transition">
-              PUBG UC
-            </button>
-            <button onclick="setGameFilter('Free Fire')" id="filter-Free Fire" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300 hover:border-cyan-400/50 transition">
-              Free Fire Diamonds
-            </button>
-          </div>
-          <span class="text-[11px] text-cyan-400 font-semibold shrink-0">PKR Rates</span>
+      <div id="storeContent" class="space-y-5">
+        <div class="relative overflow-hidden rounded-2xl p-5 hero-frame">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-cyan-400/15 blur-2xl"></div>
+          <div class="absolute -left-8 -bottom-8 w-36 h-36 rounded-full bg-amber-400/15 blur-2xl"></div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            Shield Protected • Private Orders
+          </span>
+          <h2 class="font-gaming text-2xl font-bold text-white mt-2">PUBG UC &amp; <span class="text-cyan-400">FF DIAMONDS</span></h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Pick a pack, create your account to sign in before ordering, pay via Easypaisa or SadaPay, and track your private orders live.
+          </p>
         </div>
 
-        <div id="storeSectionsContainer" class="space-y-6"></div>
+        <!-- Game Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setGameFilter('All')" id="filter-All" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950 transition">
+            All Packs
+          </button>
+          <button onclick="setGameFilter('PUBG UC')" id="filter-PUBG UC" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300 hover:border-amber-400/50 transition">
+            PUBG UC
+          </button>
+          <button onclick="setGameFilter('Free Fire')" id="filter-Free Fire" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300 hover:border-cyan-400/50 transition">
+            Free Fire Diamonds
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="sectionTitle" class="font-gaming text-base font-bold uppercase tracking-wider text-slate-200">Select Pack</h3>
+            <span class="text-xs text-cyan-400 font-semibold">PKR Rates</span>
+          </div>
+          <div id="packagesGrid" class="grid grid-cols-2 gap-3"></div>
+        </div>
       </div>
     </section>
 
@@ -226,7 +209,7 @@
       <div class="flex items-center justify-between">
         <div>
           <span id="modalGameBadge" class="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold">Checkout</span>
-          <h3 id="modalPackTitle" class="font-gaming text-xl font-bold text-white">60 UC — PKR 349</h3>
+          <h3 id="modalPackTitle" class="font-gaming text-xl font-bold text-white">60 UC — PKR 350</h3>
         </div>
         <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">✕</button>
       </div>
@@ -238,7 +221,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional • 1 Coupon = 1 Account Only)</label>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coupon / Promo Code (Optional • 1 Use Per Account)</label>
         <div class="flex gap-2">
           <input id="couponInput" type="text" placeholder="Enter coupon code"
                  oninput="this.value = this.value.toUpperCase(); resetAppliedCouponOnEdit()"
@@ -254,7 +237,7 @@
       <div class="p-3 rounded-xl bg-slate-950/90 border border-white/10 flex items-center justify-between text-xs">
         <span class="text-slate-300">Payable Amount:</span>
         <div class="text-right">
-          <span id="payableAmountText" class="font-gaming text-lg font-bold text-amber-400">PKR 349</span>
+          <span id="payableAmountText" class="font-gaming text-lg font-bold text-amber-400">PKR 350</span>
           <span id="discountBadgeText" class="hidden ml-1.5 text-[11px] font-semibold text-emerald-300"></span>
         </div>
       </div>
@@ -326,8 +309,6 @@
       getFirestore,
       collection,
       addDoc,
-      getDoc,
-      setDoc,
       query,
       where,
       getDocs,
@@ -349,21 +330,21 @@
     const IMGBB_API_KEY = "";
 
     const DEFAULT_PACKAGES = [
-      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 349, tag: "Starter", available: true },
-      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1543, tag: "Popular", available: true },
-      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 2948, tag: "Best Value", available: true },
-      { id: "uc-1800", game: "PUBG UC", name: "1320 UC", price: 5789, tag: "Pro", available: true },
-      { id: "uc-3850", game: "PUBG UC", name: "3850 UC", price: 18200, tag: "Squad", available: false },
-      { id: "uc-8100", game: "PUBG UC", name: "8100 UC", price: 36500, tag: "Max", available: false },
+      { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter", available: true },
+      { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular", available: true },
+      { id: "uc-660", game: "PUBG UC", name: "660 UC", price: 3450, tag: "Best Value", available: true },
+      { id: "uc-1800", game: "PUBG UC", name: "1,800 UC", price: 9100, tag: "Pro", available: true },
+      { id: "uc-3850", game: "PUBG UC", name: "3,850 UC", price: 18200, tag: "Squad", available: true },
+      { id: "uc-8100", game: "PUBG UC", name: "8,100 UC", price: 36500, tag: "Max", available: true },
 
-      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 33, tag: "FF Pack 1", available: true },
+      { id: "ff-100", game: "Free Fire", name: "13 Diamonds", price: 32, tag: "FF Pack 1", available: true },
       { id: "ff-200", game: "Free Fire", name: "35 Diamonds", price: 72, tag: "FF Pack 2", available: true },
-      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 144, tag: "FF Pack 3", available: true },
-      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 282, tag: "FF Pack 4", available: true },
+      { id: "ff-300", game: "Free Fire", name: "70 Diamonds", price: 143, tag: "FF Pack 3", available: true },
+      { id: "ff-400", game: "Free Fire", name: "140 Diamonds", price: 283, tag: "FF Pack 4", available: true },
       { id: "ff-500", game: "Free Fire", name: "355 Diamonds", price: 703, tag: "FF Pack 5", available: true },
       { id: "ff-600", game: "Free Fire", name: "713 Diamonds", price: 1204, tag: "FF Pack 6", available: true },
       { id: "ff-700", game: "Free Fire", name: "1426 Diamonds", price: 2305, tag: "FF Pack 7", available: true },
-      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4606, tag: "FF Pack 8", available: true }
+      { id: "ff-800", game: "Free Fire", name: "2852 Diamonds", price: 4605, tag: "FF Pack 8", available: true }
     ];
 
     const DEFAULT_PAYMENTS = [
@@ -375,7 +356,7 @@
     let packages = [...DEFAULT_PACKAGES];
     let coupons = [];
     let paymentMethods = [...DEFAULT_PAYMENTS];
-    let claimedCouponsMap = {}; // { CODE: { claimedByUid, claimedByEmail, status } }
+    let usedCouponCodes = new Set();
     let currentFilter = "All";
     let authMode = "signup";
     let pendingPackId = null;
@@ -404,68 +385,26 @@
       });
     }
 
-    /**
-     * Checks if a coupon code is already bound to ANY account (global 1-coupon = 1-account rule).
-     * Returns { locked: boolean, ownerUid: string | null }
-     */
-    async function checkGlobalCouponClaim(code) {
+    async function hasUserAlreadyUsedCoupon(code) {
       const upper = String(code || "").trim().toUpperCase();
-      if (!upper) return { locked: false, ownerUid: null };
-
-      const cached = claimedCouponsMap[upper];
-      if (cached && cached.claimedByUid && cached.status !== "Rejected") {
-        return { locked: true, ownerUid: cached.claimedByUid };
-      }
+      if (!upper || !currentUser?.uid) return false;
+      if (usedCouponCodes.has(upper)) return true;
 
       try {
-        const claimSnap = await getDoc(doc(db, "couponClaims", upper));
-        if (claimSnap.exists()) {
-          const cData = claimSnap.data();
-          if (cData.claimedByUid && cData.status !== "Rejected") {
-            claimedCouponsMap[upper] = cData;
-            return { locked: true, ownerUid: cData.claimedByUid };
-          }
-        }
-      } catch (err) {
-        console.warn("couponClaims doc check:", err);
-      }
-
-      try {
-        const q = query(collection(db, "orders"), where("couponCode", "==", upper));
+        const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
         const snap = await getDocs(q);
-        const activeOrder = snap.docs
-          .map(d => d.data())
-          .find(o => o.userId && o.status !== "Rejected");
-        if (activeOrder) {
-          claimedCouponsMap[upper] = {
-            claimedByUid: activeOrder.userId,
-            claimedByEmail: activeOrder.userEmail || "",
-            status: activeOrder.status || "Pending"
-          };
-          return { locked: true, ownerUid: activeOrder.userId };
+        const alreadyUsed = snap.docs.some(d => {
+          const data = d.data();
+          const usedCode = String(data.couponCode || "").trim().toUpperCase();
+          return usedCode === upper && data.status !== "Rejected";
+        });
+        if (alreadyUsed) {
+          usedCouponCodes.add(upper);
         }
+        return alreadyUsed;
       } catch (err) {
-        console.warn("orders coupon query check:", err);
-      }
-
-      return { locked: false, ownerUid: null };
-    }
-
-    async function lockCouponToCurrentAccount(code) {
-      const upper = String(code || "").trim().toUpperCase();
-      if (!upper || !currentUser?.uid) return;
-      const claimPayload = {
-        code: upper,
-        claimedByUid: currentUser.uid,
-        claimedByEmail: currentUser.email || "",
-        status: "Claimed",
-        claimedAt: serverTimestamp()
-      };
-      claimedCouponsMap[upper] = claimPayload;
-      try {
-        await setDoc(doc(db, "couponClaims", upper), claimPayload, { merge: true });
-      } catch (err) {
-        console.warn("Could not write couponClaims doc:", err);
+        console.warn("Coupon usage check failed:", err);
+        return false;
       }
     }
 
@@ -516,7 +455,7 @@
 
       if (!currentUser) {
         appliedCoupon = null;
-        statusEl.textContent = "Sign in first to verify coupon availability.";
+        statusEl.textContent = "Sign in first to verify coupon eligibility.";
         statusEl.className = "text-[11px] mt-1.5 text-amber-300";
         updateCheckoutPricingUI();
         if (!silent) showToast("Sign in first to use a coupon");
@@ -545,16 +484,13 @@
         return false;
       }
 
-      const { locked, ownerUid } = await checkGlobalCouponClaim(code);
-      if (locked) {
+      const alreadyUsed = await hasUserAlreadyUsedCoupon(code);
+      if (alreadyUsed) {
         appliedCoupon = null;
-        const msg = ownerUid === currentUser.uid
-          ? `${code} is already used by your account (1 coupon = 1 account only).`
-          : `${code} has already been claimed by another account (1 coupon = 1 account only).`;
-        statusEl.textContent = msg;
+        statusEl.textContent = `You have already used ${code} on this account (1 use per account).`;
         statusEl.className = "text-[11px] mt-1.5 text-rose-400 font-medium";
         updateCheckoutPricingUI();
-        if (!silent) showToast("Coupon already claimed by an account");
+        if (!silent) showToast("Coupon already used on this account");
         return false;
       }
 
@@ -563,7 +499,7 @@
         discountPkr: Number(found.discountPkr),
         packageId: targetPkgId
       };
-      statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} (Locks to your account on order)`;
+      statusEl.textContent = `Applied ${appliedCoupon.code}: -PKR ${appliedCoupon.discountPkr.toLocaleString()} discount (1 use per account)`;
       statusEl.className = "text-[11px] mt-1.5 text-emerald-300 font-semibold";
       updateCheckoutPricingUI();
       if (!silent) showToast(`Coupon ${appliedCoupon.code} applied!`);
@@ -658,134 +594,41 @@
           ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-cyan-300 text-slate-950 transition"
           : "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b101c] border border-white/10 text-slate-300 hover:border-amber-400/50 transition";
       });
+      document.getElementById("sectionTitle").textContent = game === "All" ? "Select Pack" : `${game} Packs`;
       renderPackages();
     };
 
-    function parsePackTitleAndSub(rawName, game) {
-      const clean = String(rawName || "").trim();
-      const ucMatch = clean.match(/^(.+?)\s*UC$/i);
-      if (ucMatch) {
-        return { mainTitle: ucMatch[1].replace(/,/g, "").trim(), subLabel: "UC" };
-      }
-      const dmMatch = clean.match(/^(.+?)\s*Diamonds?$/i);
-      if (dmMatch) {
-        return { mainTitle: dmMatch[1].replace(/,/g, "").trim(), subLabel: "Diamonds" };
-      }
-      return {
-        mainTitle: clean,
-        subLabel: game === "Free Fire" ? "Diamonds" : "UC"
-      };
-    }
-
-    function renderPackRowCard(p) {
-      const isAvailable = p.available !== false;
-      const isFF = p.game === "Free Fire";
-      const { mainTitle, subLabel } = parsePackTitleAndSub(p.name, p.game);
-      const priceFormatted = `PKR ${Number(p.price || 0).toLocaleString()}`;
-
-      const iconHtml = isFF
-        ? `
-          <svg class="w-8 h-8 shrink-0 drop-shadow-[0_4px_10px_rgba(56,189,248,0.35)]" viewBox="0 0 48 48" fill="none">
-            <polygon points="24,3 44,18 24,45 4,18" fill="#38bdf8"/>
-            <polygon points="24,3 34,18 24,45 14,18" fill="#7dd3fc"/>
-            <polygon points="4,18 44,18 24,25" fill="#bae6fd" fill-opacity="0.65"/>
-            <polygon points="24,3 44,18 24,25 4,18" stroke="#e0f2fe" stroke-width="1.2" fill="none"/>
-          </svg>
-        `
-        : `
-          <div class="uc-emblem w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
-            <span class="font-gaming font-extrabold text-sm tracking-tight">UC</span>
-          </div>
-        `;
-
-      const rightSideHtml = !isAvailable
-        ? `
-          <div class="text-right shrink-0">
-            <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/35">
-              SOLD OUT
-            </span>
-            <div class="font-gaming font-bold text-sm text-slate-400 mt-0.5">${priceFormatted}</div>
-          </div>
-        `
-        : `
-          <div class="font-gaming font-bold text-base sm:text-lg tracking-wide shrink-0 ${isFF ? "text-sky-400" : "text-amber-400"}">
-            ${priceFormatted}
-          </div>
-        `;
-
-      const cardClasses = isAvailable
-        ? `pack-row-card ${isFF ? "ff-card" : ""} w-full px-3 py-3 flex items-center justify-between gap-2 text-left active:scale-[0.98] cursor-pointer`
-        : `pack-row-card w-full px-3 py-3 flex items-center justify-between gap-2 text-left opacity-65 cursor-not-allowed`;
-
-      const clickAttr = isAvailable
-        ? `onclick="openOrderModal('${p.id}')"`
-        : `onclick="showToast('${p.name} is currently Sold Out')"`;
-
-      return `
-        <button type="button" ${clickAttr} class="${cardClasses}">
-          <div class="flex items-center gap-2 min-w-0">
-            ${iconHtml}
-            <div class="min-w-0">
-              <div class="font-gaming font-bold text-xl leading-none text-white truncate">${mainTitle}</div>
-              <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${subLabel}</div>
-            </div>
-          </div>
-          ${rightSideHtml}
-        </button>
-      `;
-    }
-
-    function renderGameBanner(game) {
-      if (game === "Free Fire") {
-        return `
-          <div class="banner-ff relative overflow-hidden rounded-2xl p-4 sm:p-5 min-h-[116px] flex items-center justify-between gap-3">
-            <div class="relative z-10 min-w-0">
-              <div class="font-gaming font-extrabold text-lg sm:text-xl tracking-wider text-white leading-none">
-                FREE F<span class="text-amber-400">🔥</span>RE
-              </div>
-              <h2 class="font-gaming font-extrabold text-3xl sm:text-4xl text-white uppercase tracking-wide leading-none mt-1">
-                DIAMONDS
-              </h2>
-              <p class="text-xs sm:text-sm text-slate-200/90 mt-1.5 font-medium">Top up and light it up</p>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="banner-pubg relative overflow-hidden rounded-2xl p-4 sm:p-5 min-h-[116px] flex items-center justify-between gap-3">
-          <div class="relative z-10 min-w-0">
-            <div class="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300 leading-none">
-              PUBG MOBILE
-            </div>
-            <h2 class="font-gaming font-extrabold text-3xl sm:text-4xl text-white uppercase tracking-wide leading-none mt-1">
-              UC TOP-UP
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200/90 mt-1.5 font-medium">Drop in fully loaded</p>
-          </div>
-        </div>
-      `;
-    }
-
     function renderPackages() {
-      const container = document.getElementById("storeSectionsContainer");
-      if (!container) return;
+      const grid = document.getElementById("packagesGrid");
+      const items = currentFilter === "All" ? packages : packages.filter(p => p.game === currentFilter);
+      grid.innerHTML = items.map(p => {
+        const isAvailable = p.available !== false;
+        const isFF = p.game === "Free Fire";
+        const badgeStyle = isFF ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/25" : "bg-amber-400/15 text-amber-300 border border-amber-400/25";
+        const priceStyle = isFF ? "text-cyan-300" : "text-amber-400";
 
-      const gamesToShow = currentFilter === "All"
-        ? ["PUBG UC", "Free Fire"]
-        : [currentFilter];
-
-      container.innerHTML = gamesToShow.map(gameName => {
-        const gamePacks = packages.filter(p => p.game === gameName);
-        if (!gamePacks.length) return "";
+        if (!isAvailable) {
+          return `
+            <div onclick="showToast('${p.name} is currently Sold Out')" class="glass-card rounded-2xl p-4 text-left opacity-55 cursor-not-allowed relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Sold Out</span>
+              </div>
+              <div class="font-gaming text-xl font-bold text-slate-300 mt-2 leading-tight">${p.name}</div>
+              <div class="text-sm font-semibold text-slate-400 mt-1">PKR ${Number(p.price || 0).toLocaleString()}</div>
+            </div>
+          `;
+        }
 
         return `
-          <div class="space-y-3">
-            ${renderGameBanner(gameName)}
-            <div class="grid grid-cols-2 gap-2.5">
-              ${gamePacks.map(p => renderPackRowCard(p)).join("")}
+          <button onclick="openOrderModal('${p.id}')" class="glass-card rounded-2xl p-4 text-left hover:border-cyan-400/50 transition active:scale-[0.98]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeStyle}">${p.game}</span>
+              <span class="text-[10px] text-slate-400">${p.tag || ""}</span>
             </div>
-          </div>
+            <div class="font-gaming text-xl font-bold text-white mt-2 leading-tight">${p.name}</div>
+            <div class="text-sm font-semibold ${priceStyle} mt-1">PKR ${Number(p.price || 0).toLocaleString()}</div>
+          </button>
         `;
       }).join("");
     }
@@ -904,7 +747,7 @@
 
         await addDoc(collection(db, "orders"), orderPayload);
         if (appliedCoupon?.code) {
-          await lockCouponToCurrentAccount(appliedCoupon.code);
+          usedCouponCodes.add(appliedCoupon.code);
         }
         sendTelegramOrderAlert(orderPayload);
 
@@ -967,6 +810,8 @@
       const q = query(collection(db, "orders"), where("userId", "==", uid));
       unsubscribeOrders = onSnapshot(q, (snap) => {
         const list = document.getElementById("ordersList");
+        usedCouponCodes = new Set();
+
         if (snap.empty) {
           list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No orders in your account yet. Pick a pack from Store!</div>`;
           return;
@@ -974,8 +819,16 @@
 
         const docs = snap.docs
           .map(d => ({ id: d.id, ...d.data() }))
-          .filter(o => o.userId === uid)
-          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          .filter(o => o.userId === uid);
+
+        docs.forEach(o => {
+          const usedCode = String(o.couponCode || "").trim().toUpperCase();
+          if (usedCode && o.status !== "Rejected") {
+            usedCouponCodes.add(usedCode);
+          }
+        });
+
+        docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
         list.innerHTML = docs.map(o => {
           const statusStyle = o.status === "Completed"
@@ -1008,6 +861,7 @@
       const authBtn = document.getElementById("authActionBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       const ordersList = document.getElementById("ordersList");
+      usedCouponCodes = new Set();
 
       if (user) {
         subText.textContent = user.email || "Account Active";
