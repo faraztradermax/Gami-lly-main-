@@ -175,21 +175,25 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="font-gaming text-lg font-bold text-white">COUPON CODE MANAGER</h2>
-              <p class="text-[11px] text-slate-400">Create promo codes with fixed PKR discount, then tap Save Live</p>
+              <p class="text-[11px] text-slate-400">Assign each coupon to a specific pack (e.g. FARAZ13 → 13 Diamonds), then tap Save Live</p>
             </div>
-            <button onclick="saveStoreConfig('Coupons saved live!')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">
+            <button onclick="saveStoreConfig('Coupons saved live!')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 shrink-0">
               Save Live
             </button>
           </div>
 
           <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-2.5">
-            <div class="text-[11px] font-semibold text-amber-300">Create New Promo Code</div>
+            <div class="text-[11px] font-semibold text-amber-300">Create Package-Specific Coupon</div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="newCouponCode" type="text" placeholder="Code (e.g. FARAZ50)"
+              <input id="newCouponCode" type="text" placeholder="Code (e.g. FARAZ13)"
                      oninput="this.value = this.value.toUpperCase()"
                      class="px-3 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs font-bold uppercase tracking-wider text-cyan-200" />
-              <input id="newCouponDiscount" type="number" min="1" placeholder="Discount PKR (e.g. 50)"
+              <input id="newCouponDiscount" type="number" min="1" placeholder="Discount PKR (e.g. 10)"
                      class="px-3 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs font-bold text-amber-300" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Valid For Which Package?</label>
+              <select id="newCouponPackage" class="w-full px-3 py-2 rounded-lg bg-[#070b14] border border-white/10 text-xs text-white"></select>
             </div>
             <button onclick="addNewCoupon()" class="w-full py-2 rounded-lg text-xs font-bold bg-amber-400/15 border border-amber-400/35 text-amber-300">
               + Add Coupon Code
@@ -564,6 +568,21 @@
       }).join("");
     };
 
+    function buildPackageOptionsHtml(selectedId = "ALL") {
+      const allOpt = `<option value="ALL" ${selectedId === "ALL" ? "selected" : ""}>All Packages (Universal)</option>`;
+      const packOpts = adminPackages.map(p => {
+        const label = `${p.game} — ${p.name} (PKR ${Number(p.price || 0).toLocaleString()})`;
+        return `<option value="${p.id}" ${selectedId === p.id ? "selected" : ""}>${label}</option>`;
+      }).join("");
+      return allOpt + packOpts;
+    }
+
+    function getPackageDisplayName(packageId) {
+      if (!packageId || packageId === "ALL") return "All Packages";
+      const found = adminPackages.find(p => p.id === packageId);
+      return found ? `${found.game} — ${found.name}` : packageId;
+    }
+
     function renderAdminPackages() {
       const list = document.getElementById("adminPackagesList");
       list.innerHTML = adminPackages.map((p, idx) => {
@@ -592,6 +611,13 @@
           </div>
         `;
       }).join("");
+
+      const newCouponSelect = document.getElementById("newCouponPackage");
+      if (newCouponSelect) {
+        const currentVal = newCouponSelect.value || "ALL";
+        newCouponSelect.innerHTML = buildPackageOptionsHtml(currentVal);
+      }
+      renderAdminCoupons();
     }
 
     window.togglePackStock = function(idx) {
@@ -601,6 +627,7 @@
 
     window.editPackField = function(idx, field, value) {
       adminPackages[idx][field] = value;
+      renderAdminPackages();
     };
 
     window.addNewPack = function() {
@@ -640,6 +667,7 @@
 
     function renderAdminCoupons() {
       const list = document.getElementById("adminCouponsList");
+      if (!list) return;
       if (!adminCoupons.length) {
         list.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">No coupon codes created yet. Add one above and tap Save Live.</div>`;
         return;
@@ -647,10 +675,17 @@
 
       list.innerHTML = adminCoupons.map((c, idx) => {
         const isActive = c.active !== false;
+        const targetPkgId = c.packageId || "ALL";
+        const targetLabel = getPackageDisplayName(targetPkgId);
         return `
           <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 tracking-wider">${c.code}</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 tracking-wider">${c.code}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/25">
+                  🎯 ${targetLabel}
+                </span>
+              </div>
               <div class="flex items-center gap-2">
                 <button onclick="toggleCouponActive(${idx})"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${isActive ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-rose-500/20 text-rose-300 border-rose-500/30"}">
@@ -666,6 +701,13 @@
               <input type="number" min="1" value="${c.discountPkr}" onchange="editCouponField(${idx}, 'discountPkr', Math.max(1, Number(this.value || 0)))"
                      placeholder="Discount PKR" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs font-bold text-amber-300" />
             </div>
+
+            <div>
+              <select onchange="editCouponField(${idx}, 'packageId', this.value)"
+                      class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-white/10 text-xs text-slate-200">
+                ${buildPackageOptionsHtml(targetPkgId)}
+              </select>
+            </div>
           </div>
         `;
       }).join("");
@@ -674,14 +716,20 @@
     window.addNewCoupon = function() {
       const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
       const discountPkr = Math.max(1, Number(document.getElementById("newCouponDiscount").value || 0));
+      const packageId = document.getElementById("newCouponPackage").value || "ALL";
+      const foundPkg = adminPackages.find(p => p.id === packageId);
+      const packageLabel = foundPkg ? `${foundPkg.game} — ${foundPkg.name}` : "All Packages";
+
       if (!code || discountPkr <= 0) return showToast("Enter valid coupon code & PKR discount");
 
       const existingIdx = adminCoupons.findIndex(x => String(x.code || "").toUpperCase() === code);
       if (existingIdx >= 0) {
         adminCoupons[existingIdx].discountPkr = discountPkr;
+        adminCoupons[existingIdx].packageId = packageId;
+        adminCoupons[existingIdx].packageLabel = packageLabel;
         adminCoupons[existingIdx].active = true;
       } else {
-        adminCoupons.push({ code, discountPkr, active: true });
+        adminCoupons.push({ code, discountPkr, packageId, packageLabel, active: true });
       }
 
       document.getElementById("newCouponCode").value = "";
@@ -697,6 +745,11 @@
 
     window.editCouponField = function(idx, field, value) {
       adminCoupons[idx][field] = value;
+      if (field === "packageId") {
+        const foundPkg = adminPackages.find(p => p.id === value);
+        adminCoupons[idx].packageLabel = foundPkg ? `${foundPkg.game} — ${foundPkg.name}` : "All Packages";
+      }
+      renderAdminCoupons();
     };
 
     window.deleteCoupon = function(idx) {
@@ -707,6 +760,19 @@
 
     window.saveStoreConfig = async function(doneMsg = "Saved!") {
       try {
+        const normalizedCoupons = adminCoupons.map(c => {
+          const pkgId = c.packageId || "ALL";
+          const foundPkg = adminPackages.find(p => p.id === pkgId);
+          return {
+            ...c,
+            code: String(c.code || "").trim().toUpperCase(),
+            discountPkr: Math.max(1, Number(c.discountPkr || 0)),
+            packageId: pkgId,
+            packageLabel: foundPkg ? `${foundPkg.game} — ${foundPkg.name}` : "All Packages",
+            active: c.active !== false
+          };
+        });
+
         const payments = [
           {
             id: "Easypaisa",
@@ -724,7 +790,7 @@
 
         await setDoc(doc(db, "settings", "storeConfig"), {
           packages: adminPackages,
-          coupons: adminCoupons,
+          coupons: normalizedCoupons,
           payments,
           maintenance: document.getElementById("maintToggle").checked,
           notice: document.getElementById("noticeInput").value.trim(),
@@ -744,7 +810,6 @@
     document.getElementById("spNumber").value = "03023404293";
     refreshAlertButtonUI();
     renderAdminPackages();
-    renderAdminCoupons();
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -760,12 +825,11 @@
         const d = snap.data();
         if (Array.isArray(d.packages) && d.packages.length) {
           adminPackages = d.packages;
-          renderAdminPackages();
         }
         if (Array.isArray(d.coupons)) {
           adminCoupons = d.coupons;
-          renderAdminCoupons();
         }
+        renderAdminPackages();
         document.getElementById("maintToggle").checked = Boolean(d.maintenance);
         document.getElementById("noticeInput").value = d.notice || "";
         const ep = d.payments?.find(x => x.id === "Easypaisa");
