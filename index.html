@@ -151,6 +151,23 @@
            class="block w-full text-center py-3 rounded-xl font-semibold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
           Chat on WhatsApp
         </a>
+        <button type="button" onclick="toggleEcosystemPanel()"
+                class="w-full py-3 rounded-xl font-gaming font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-amber-400/20 to-cyan-400/20 hover:from-amber-400/30 hover:to-cyan-400/30 border border-cyan-400/40 text-cyan-200 transition flex items-center justify-center gap-2">
+          <span>🌐</span>
+          <span>-lly Ecosystem</span>
+        </button>
+      </div>
+
+      <!-- Expandable -lly Ecosystem Box -->
+      <div id="ecosystemPanel" class="hidden glass-card rounded-2xl p-4 space-y-3 border-cyan-400/25">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Connected Platforms</span>
+            <h3 class="font-gaming text-lg font-bold text-white">-LLY ECOSYSTEM</h3>
+          </div>
+          <button type="button" onclick="toggleEcosystemPanel()" class="text-xs text-slate-400 hover:text-white px-2 py-1">Hide</button>
+        </div>
+        <div id="ecosystemLinksContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -329,6 +346,28 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7kGIeOAsCVjm4dhyl70hZtYt6JYpn3-Gns3ryaN9CvAbLbjOAigcVDNDVQARcZIOxxg/exec";
     const IMGBB_API_KEY = "";
 
+    // Apni -lly ecosystem apps/websites/community ke links yahan update karo
+    const ECOSYSTEM_LINKS = [
+      {
+        name: "Gami-lly Pro",
+        desc: "PUBG UC & Free Fire Diamonds Top-Up",
+        url: window.location.href,
+        badge: "Current App"
+      },
+      {
+        name: "Shopi-lly",
+        desc: "We Promise Comfort • Shopping & Deals",
+        url: "#",
+        badge: "Store"
+      },
+      {
+        name: "-lly WhatsApp Community",
+        desc: "Official updates, offers & announcements",
+        url: "https://chat.whatsapp.com/YOUR_COMMUNITY_INVITE_LINK",
+        badge: "Join Community"
+      }
+    ];
+
     const DEFAULT_PACKAGES = [
       { id: "uc-60", game: "PUBG UC", name: "60 UC", price: 350, tag: "Starter", available: true },
       { id: "uc-325", game: "PUBG UC", name: "325 UC", price: 1750, tag: "Popular", available: true },
@@ -363,6 +402,33 @@
     let selectedPack = packages[0];
     let selectedPayment = paymentMethods[0];
     let appliedCoupon = null;
+
+    function renderEcosystemLinks() {
+      const wrap = document.getElementById("ecosystemLinksContainer");
+      if (!wrap) return;
+      wrap.innerHTML = ECOSYSTEM_LINKS.map(item => {
+        const isPlaceholder = !item.url || item.url === "#" || item.url.includes("YOUR_COMMUNITY_INVITE_LINK");
+        const attrs = isPlaceholder
+          ? `href="javascript:void(0)" onclick="showToast('${item.name} link coming soon')"`
+          : `href="${item.url}" target="_blank" rel="noopener noreferrer"`;
+        return `
+          <a ${attrs} class="block p-3 rounded-xl bg-slate-950/90 border border-white/10 hover:border-cyan-400/45 transition flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-gaming font-bold text-base text-white leading-tight">${item.name}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${item.desc}</div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 shrink-0">
+              ${item.badge || "Open"}
+            </span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    window.toggleEcosystemPanel = function() {
+      renderEcosystemLinks();
+      document.getElementById("ecosystemPanel").classList.toggle("hidden");
+    };
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -888,6 +954,7 @@
     }
 
     renderPackages();
+    renderEcosystemLinks();
 
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
