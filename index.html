@@ -363,7 +363,7 @@
       {
         name: "-lly WhatsApp Community",
         desc: "Official updates, offers & announcements",
-        url: "https://chat.whatsapp.com/YOUR_COMMUNITY_INVITE_LINK",
+        url: "https://chat.whatsapp.com/ECGdITwoqL6Kkd5BtoaiHX",
         badge: "Join Community"
       }
     ];
@@ -407,7 +407,7 @@
       const wrap = document.getElementById("ecosystemLinksContainer");
       if (!wrap) return;
       wrap.innerHTML = ECOSYSTEM_LINKS.map(item => {
-        const isPlaceholder = !item.url || item.url === "#" || item.url.includes("YOUR_COMMUNITY_INVITE_LINK");
+        const isPlaceholder = !item.url || item.url === "#";
         const attrs = isPlaceholder
           ? `href="javascript:void(0)" onclick="showToast('${item.name} link coming soon')"`
           : `href="${item.url}" target="_blank" rel="noopener noreferrer"`;
